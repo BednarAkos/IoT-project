@@ -29,12 +29,13 @@ f5facf398793ef5c1f80c013afdf3e5f) and extract both into data/raw/medley_solos_db
 
 ## Board split
 
-(to be decided)
+Two instruments, one per board, plus an "other" class (noise and speech).
+Chosen with python/feature_check.py (piano vs trumpet separates at 100%).
 
-- Board A: ...
-- Board B: ...
-- Pre-training classes for the CNN: ...
-- Shared test set: ...
+- Board A: piano + other
+- Board B: trumpet + other
+- Optional extension (5 classes): distorted guitar and flute
+- Shared test set: piano, trumpet and other
 
 ## Folders
 
