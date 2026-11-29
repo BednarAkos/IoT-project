@@ -4,35 +4,3 @@ loaded female_singer
 loaded flute
 loaded piano
 loaded tenor_sax
-loaded trumpet
-loaded violin
-
-Pair accuracy, best first:
-   96.1%  dist_guitar vs trumpet
-   95.5%  piano vs trumpet
-   94.4%  tenor_sax vs trumpet
-   94.3%  dist_guitar vs violin
-   93.3%  female_singer vs piano
-   92.8%  piano vs violin
-   92.3%  trumpet vs violin
-   91.8%  dist_guitar vs female_singer
-   91.4%  flute vs tenor_sax
-   91.3%  female_singer vs flute
-   89.7%  clarinet vs dist_guitar
-   88.8%  female_singer vs trumpet
-   86.3%  dist_guitar vs flute
-   85.7%  flute vs violin
-   85.6%  clarinet vs violin
-   85.3%  dist_guitar vs piano
-   84.2%  clarinet vs piano
-   83.8%  flute vs piano
-   80.5%  piano vs tenor_sax
-   79.2%  clarinet vs female_singer
-   77.5%  clarinet vs flute
-   77.2%  female_singer vs violin
-   70.8%  clarinet vs tenor_sax
-   64.3%  female_singer vs tenor_sax
-   61.3%  flute vs trumpet
-   60.2%  dist_guitar vs tenor_sax
-   59.6%  tenor_sax vs violin
-   51.0%  clarinet vs trumpet
