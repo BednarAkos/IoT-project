@@ -29,15 +29,24 @@ f5facf398793ef5c1f80c013afdf3e5f) and extract both into data/raw/medley_solos_db
 
 ## Board split
 
-Two instruments, one per board, plus an "other" class (noise and speech).
-Chosen with python/feature_check.py (piano vs trumpet separates at 100%).
+Two instruments, one per board, plus an "other" class (speech and noise).
+Labels: 0 = piano, 1 = distorted guitar, 2 = other.
+Pair separation from python/feature_check.py: results/feature_check.txt.
 
 - Board A: piano + other
-- Board B: trumpet + other
-- Optional extension (5 classes): distorted guitar and flute
-- Shared test set: piano, trumpet and other
+- Board B: distorted guitar + other
+- Shared test set: piano, distorted guitar and other
+
+## Other class: Speech Commands v0.02
+
+1 s spoken words (16 kHz) plus long background noise recordings.
+http://download.tensorflow.org/data/speech_commands_v0.02.tar.gz (2.4 GB).
+Extract into data/raw/speech_commands/.
 
 ## Folders
 
-- raw/: original audio and metadata (not tracked by git)
+- raw/medley_solos_db/: original Medley audio and metadata (not tracked by git)
+- raw/speech_commands/: Speech Commands (not tracked by git)
+- processed/small_dataset/: 1 s, 16 kHz, int16 windows made by
+  python/make_small_dataset.py (not tracked by git)
 - processed/: per-board splits and shared test set (not tracked by git)
