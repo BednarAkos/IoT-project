@@ -14,7 +14,9 @@ b = np.load("data/processed/board_B.npz")
 val = np.load("data/processed/val.npz")
 
 train_clips = np.concatenate([a["X"], b["X"]])
-train_labels = np.concatenate([a["y"], b["y"]])
+# sklearn wants class numbers, so turn the one-hot labels back into 0, 1, 2
+train_labels = np.argmax(np.concatenate([a["y"], b["y"]]), axis=1)
+val_labels = np.argmax(val["y"], axis=1)
 
 for with_std in (False, True):
     train_data = np.array([features(x, with_std) for x in train_clips])
@@ -26,6 +28,6 @@ for with_std in (False, True):
     model.fit(scaler.transform(train_data), train_labels)
 
     predicted = model.predict(scaler.transform(val_data))
-    print("validation accuracy: %.1f %%" % (np.mean(predicted == val["y"]) * 100))
+    print("validation accuracy: %.1f %%" % (np.mean(predicted == val_labels) * 100))
     print("confusion matrix (rows = true piano, guitar, other):")
-    print(confusion_matrix(val["y"], predicted))
+    print(confusion_matrix(val_labels, predicted))

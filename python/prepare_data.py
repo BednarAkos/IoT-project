@@ -1,6 +1,6 @@
 # Builds the data for the two boards and the shared test set.
 # Board A: piano + other, board B: distorted guitar + other.
-# Every set is a list of 1 s clips (16 kHz, int16) with labels 0 = piano, 1 = guitar, 2 = other.
+# Every set is a list of 1 s clips (16 kHz, int16) with one-hot labels (piano, guitar, other).
 
 import csv
 import glob
@@ -86,9 +86,10 @@ def save(name, groups):
             y.append(label)
             files.append(p)
     order = np.random.default_rng(42).permutation(len(y))
-    X, y, files = np.array(X)[order], np.array(y, dtype=np.uint8)[order], np.array(files)[order]
+    X, y, files = np.array(X)[order], np.array(y)[order], np.array(files)[order]
+    y = np.eye(3, dtype=np.uint8)[y]  # one-hot: piano [1,0,0], guitar [0,1,0], other [0,0,1]
     np.savez(f"{OUT_DIR}/{name}.npz", X=X, y=y, files=files)
-    print(name, np.shape(X), "per class:", np.bincount(y, minlength=3))
+    print(name, np.shape(X), np.shape(y), "per class:", y.sum(axis=0))
 
 
 meta = list(csv.DictReader(open(f"{SMALL_DIR}/metadata.csv")))

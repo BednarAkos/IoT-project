@@ -30,7 +30,7 @@ f5facf398793ef5c1f80c013afdf3e5f) and extract both into data/raw/medley_solos_db
 ## Board split
 
 Two instruments, one per board, plus an "other" class (speech and noise).
-Labels: 0 = piano, 1 = distorted guitar, 2 = other.
+Classes: 0 = piano, 1 = distorted guitar, 2 = other (stored as one-hot, see step 2).
 Pair separation from python/feature_check.py: results/feature_check.txt.
 
 - Board A: piano + other
@@ -75,8 +75,13 @@ Run from the IoT-project folder: `python python/prepare_data.py`. Writes to data
 | val.npz     |    50 |     50 |    50 | Medley validation     |
 | test.npz    |   100 |    100 |   100 | Medley test           |
 
-Each file has X (clips, int16, shape n x 16000), y (labels 0, 1, 2) and files (where
-each clip comes from, e.g. `running_tap.wav#12` = second 12 of that recording).
+Each file has X (clips, int16, shape n x 16000), y (one-hot labels, uint8, shape n x 3)
+and files (where each clip comes from, e.g. `running_tap.wav#12` = second 12 of that
+recording).
+
+Labels are one-hot, in the order piano, guitar, other: piano = [1, 0, 0],
+guitar = [0, 1, 0], other = [0, 0, 1]. The loss on the board needs this vector.
+To get the class number back (for accuracy or sklearn): `np.argmax(y, axis=1)`.
 
 How the clips are picked:
 
