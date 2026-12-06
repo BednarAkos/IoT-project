@@ -9,7 +9,7 @@ constexpr int OUTPUT_SIZE = 3;
 // Training parameters
 constexpr float LEARNING_RATE = 0.001f;
 constexpr int EPOCHS = 100;
-constexpr int BATCH_SIZE = 1;
+constexpr int BATCH_SIZE = 16;
 
 // Hardware / communication
 constexpr unsigned long SERIAL_BAUD_RATE = 115200;
