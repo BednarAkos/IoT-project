@@ -1,9 +1,11 @@
+<!-- Describes the datasets used in this project and where the files must be placed. -->
+
 # Data
 
 ## Dataset: Medley-solos-DB v1.2
 
 Solo instrument recordings, one instrument per clip. 21,571 clips, WAV, mono,
-44.1 kHz, 2972 ms each. License CC BY 4.0.
+44.1 kHz, 32-bit float, 2972 ms each (about 512 KB per clip). License CC BY 4.0.
 https://zenodo.org/records/3464194
 
 Files: Medley-solos-DB_SUBSET-INSTRUMENTID_UUID.wav, plus Medley-solos-DB_metadata.csv
@@ -22,19 +24,43 @@ Files: Medley-solos-DB_SUBSET-INSTRUMENTID_UUID.wav, plus Medley-solos-DB_metada
 | 6   | trumpet                   |      149 |         72 |   406 |
 | 7   | violin                    |    2,040 |      1,031 | 2,900 |
 
-## Download
+## Download (full dataset)
 
 Get Medley-solos-DB.tar.gz and the metadata CSV from the Zenodo link (archive md5:
 f5facf398793ef5c1f80c013afdf3e5f) and extract both into data/raw/medley_solos_db/.
+The archive is about 8 GB, so most of the team uses the small dataset below instead.
+
+## Small dataset (used by all scripts)
+
+A much smaller copy of the audio, made once with python/make_small_dataset.py.
+About 230 MB instead of 8.6 GB (roughly 40 times smaller).
+
+What was done to make it smaller:
+
+1. Kept 4 of the 8 instruments: distorted guitar, flute, piano, trumpet.
+2. At most 1,000 random clips per instrument (fixed seed). Trumpet has only 627.
+3. Sample rate 44.1 kHz to 16 kHz (same as the Arduino microphone, keeps up to 8 kHz).
+4. 32-bit float to 16-bit integer, mono.
+5. Each 3 s clip becomes two separate 1 s files (the last 0.97 s is dropped).
+6. New metadata.csv with the instrument and song_id of every file.
+
+Result: 3,627 clips, 7,254 files of 1 s (16,000 samples, about 32 KB each).
+The two files of one clip share the same song_id, so always split train and test by song_id.
+
+Layout:
+
+- data/processed/small_dataset/audio/: the wav files, named instrument_uuid_k.wav
+- data/processed/small_dataset/metadata.csv: file, instrument_id, instrument, song_id, original_subset
 
 ## Board split
 
 Two instruments, one per board, plus an "other" class (speech and noise).
-Classes: 0 = piano, 1 = distorted guitar, 2 = other (stored as one-hot, see step 2).
+Classes: 0 = piano, 1 = distorted guitar, 2 = other (stored as one-hot, see Board sets).
 Pair separation from python/feature_check.py: results/feature_check.txt.
 
 - Board A: piano + other
 - Board B: distorted guitar + other
+- Optional extension (5 classes): flute and trumpet
 - Shared test set: piano, distorted guitar and other
 
 ## Other class: Speech Commands v0.02
@@ -51,20 +77,7 @@ Extract into data/raw/speech_commands/.
   python/make_small_dataset.py (not tracked by git)
 - processed/: per-board splits and shared test set (not tracked by git)
 
-## Step 1: small dataset (python/make_small_dataset.py)
-
-1. Keep 4 instruments: distorted guitar, flute, piano, trumpet.
-2. At most 1,000 random clips per instrument (fixed seed). Trumpet keeps all 627. 3,627 clips in total.
-3. Resample from 44.1 kHz to 16 kHz, the rate of the Arduino microphone. This keeps
-   frequencies up to 8 kHz.
-4. Store as 16-bit integers instead of 32-bit floats (half the size).
-5. Cut each 2.97 s clip into two 1 s files. The last 0.97 s is dropped.
-6. metadata.csv lists each file with instrument, song_id and the original Medley subset.
-   No song is in more than one subset.
-
-Result: 7,254 files of 32 KB each (16,000 samples x 2 bytes).
-
-## Step 2: board sets (python/prepare_data.py)
+## Board sets (python/prepare_data.py)
 
 Run from the IoT-project folder: `python python/prepare_data.py`. Writes to data/processed/:
 
@@ -117,7 +130,7 @@ Without noise the model would learn that other = speech, and would call a fan or
 an instrument. The noise is only 6 kinds of sound: if the live demo confuses clapping
 or typing with an instrument, more noise data (e.g. ESC-50) is the fix.
 
-## Step 3: features (python/features.py)
+## Features (python/features.py)
 
 `features(clip)` turns one 1 s clip into 32 numbers. The Arduino does exactly the same.
 
