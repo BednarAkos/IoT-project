@@ -3,7 +3,7 @@
 
 // Network architecture
 constexpr int INPUT_SIZE = 64;
-constexpr int HIDDEN1_SIZE = 32;
+constexpr int HIDDEN_SIZE = 32;
 constexpr int OUTPUT_SIZE = 3;
 
 // Training parameters
@@ -13,3 +13,5 @@ constexpr int BATCH_SIZE = 1;
 
 // Hardware / communication
 constexpr unsigned long SERIAL_BAUD_RATE = 115200;
+
+#endif // CONFIG_H

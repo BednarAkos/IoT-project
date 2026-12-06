@@ -4,7 +4,7 @@
 #include "Optimizer.h"
 #include "Batch.h"
 #include "Config.h"
-
+#include "Comms.h"
 
 enum Mode {
     BATCHING,
@@ -32,4 +32,8 @@ void loop() {
             //federatedLearning();
             break;
     }
+}
+
+void setup() {
+    Serial.begin(SERIAL_BAUD_RATE);
 }
