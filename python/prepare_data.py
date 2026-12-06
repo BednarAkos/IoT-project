@@ -36,7 +36,7 @@ def load(path):
     return np.pad(x, (0, WIN - len(x)))  # some spoken words are shorter than 1 s
 
 
-def loud(x):
+def loud(x): # compute RMS and check if it is above threshold of silence
     return np.sqrt(np.mean((x / 32768) ** 2)) > MIN_RMS
 
 
