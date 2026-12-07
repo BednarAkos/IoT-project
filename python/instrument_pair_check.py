@@ -1,10 +1,12 @@
-# Checks on the laptop which instrument pairs separate with simple band-energy features.
+# Checks on the laptop which instrument pairs separate with the same features as the board (features.py).
+# Used as the motivation for the chosen classes in the report.
 
 import csv
 import random
 
 import numpy as np
 import soundfile as sf
+from features import features
 from scipy.signal import resample_poly
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
@@ -13,7 +15,6 @@ from sklearn.preprocessing import StandardScaler
 DATA_DIR = "data/raw/medley_solos_db"
 CLIPS_PER_INSTRUMENT = 100  # more clips = slower but more reliable
 SAMPLE_RATE = 16000  # same sample rate as on the Arduino
-N_BANDS = 32  # number of features per 1 second window
 INSTRUMENTS = [
     "clarinet",
     "dist_guitar",
@@ -25,26 +26,8 @@ INSTRUMENTS = [
     "violin",
 ]
 
-random.seed(0)  # fixed seed so results are reproducible
-
-
-def get_features(window):
-    # Power spectrum of the window (Hann window avoids edge effects)
-    spectrum = np.abs(np.fft.rfft(window * np.hanning(len(window)))) ** 2
-    freqs = np.fft.rfftfreq(len(window), 1 / SAMPLE_RATE)
-
-    # Band edges spaced evenly on a log scale, 100 Hz to 7500 Hz
-    edges = np.geomspace(100, 7500, N_BANDS + 1)
-
-    # One feature per band: log of the energy inside the band
-    features = []
-    for i in range(N_BANDS):
-        in_band = (freqs >= edges[i]) & (freqs < edges[i + 1])
-        features.append(np.log10(spectrum[in_band].sum() + 1e-10))
-    features = np.array(features)
-
-    # Subtract the mean so loudness does not matter, only the spectrum shape
-    return features - features.mean()
+# Fixed seed so every run gives the same result
+random.seed(0)
 
 
 # Read the list of all clips
@@ -63,7 +46,8 @@ for instrument_id in range(8):
         audio = resample_poly(audio, SAMPLE_RATE, rate)
         # Cut the clip into 1 second windows (about 2 per clip)
         for start in range(0, len(audio) - SAMPLE_RATE + 1, SAMPLE_RATE):
-            X.append(get_features(audio[start : start + SAMPLE_RATE]))
+            window = np.clip(audio[start : start + SAMPLE_RATE], -1, 1)
+            X.append(features((window * 32767).astype(np.int16)))
             y.append(instrument_id)
             songs.append(clip["song_id"])
     print("loaded", INSTRUMENTS[instrument_id])
@@ -93,7 +77,6 @@ for a in range(8):
         accuracy = model.score(scaler.transform(X[test]), y[test] == b)
         results.append((accuracy, INSTRUMENTS[a], INSTRUMENTS[b]))
 
-# Print the pairs, best first
 print("\nPair accuracy, best first:")
 for accuracy, a, b in sorted(results, reverse=True):
     print(f"  {accuracy * 100:5.1f}%  {a} vs {b}")
