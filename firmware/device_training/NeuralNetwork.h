@@ -7,6 +7,9 @@
 #include "Loss.h"
 #include "Backprop.h"
 #include "Optimizer.h"
+#include <cstdlib> // for rand() and RAND_MAX
+#include <ctime>   // for seeding the random number generator
+#include <cmath> // for mathematical functions like exp() used in softmax
 
 class NeuralNetwork {
 
@@ -54,6 +57,100 @@ private: // they cannot be accessed from outside the class directly.
 };
 
 
+//----------------------
+// Implementing the functions declared in the NeuralNetwork class
 
+inline void NeuralNetwork::forward(
+    const float input[INPUT_SIZE],
+    float hidden[HIDDEN_SIZE],
+    float probabilities[OUTPUT_SIZE]
+) const
+{
+    // 1. Calculate hidden layer activations using Dense + ReLU
+    forwardHiddenLayer(
+        input,
+        weightsInputHidden_,
+        biasesHidden_,
+        hidden
+    );
 
+    // 2. Calculate output logits using the hidden activations
+    float logits[OUTPUT_SIZE];
+
+    forwardOutputLayer(
+        hidden,
+        weightsHiddenOutput_,
+        biasesOutput_,
+        logits
+    );
+
+    // 3. Convert output logits into probabilities
+    softmax(logits, probabilities);
+}
+// Constructor implementation
+inline NeuralNetwork::NeuralNetwork()
+{// initialize the network parameters 
+    initialize();
+}
+
+// Initialization implementation
+inline void NeuralNetwork::initialize()
+{
+    float limit = 0.1f; // small random initialization limit
+
+    for (int i = 0; i < INPUT_SIZE; i++) // iterate over each input node
+    {
+        for (int j = 0; j < HIDDEN_SIZE; j++) //for the input node i to each hidden node j
+        {// Initialize the weight_ij with a small random value 
+            // within the range [-limit, limit]
+            weightsInputHidden_[i][j] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit;
+        }
+    }
+
+    for (int i = 0; i < HIDDEN_SIZE; i++) // iterate over each hidden node
+    {   // initialize the bias for hidden node i to a small random value
+        biasesHidden_[i] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit; 
+    }
+
+    for (int i = 0; i < HIDDEN_SIZE; i++) // iterate over each hidden node 
+    {
+        for (int j = 0; j < OUTPUT_SIZE; j++) // for the hidden node i to each output node j
+        {   // Initialize the weight from hidden node i to output node j
+            // with a small random value within the range [-limit, limit]
+            weightsHiddenOutput_[i][j] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit;
+        }
+    }
+
+    for (int i = 0; i < OUTPUT_SIZE; i++) 
+    {// initialize the bias for output node i to a small random value within the range [-limit, limit]
+        biasesOutput_[i] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit; 
+    }
+}
+
+// Prediction implementation
+inline void NeuralNetwork::predict(
+    const float input[INPUT_SIZE],
+    float output[OUTPUT_SIZE]
+) const
+{
+    float hidden[HIDDEN_SIZE];
+    forward(input, hidden, output);
+}
+
+// Training implementation
+inline float NeuralNetwork::trainSample(
+    const float input[INPUT_SIZE],
+    const float target[OUTPUT_SIZE]
+)
+{
+    float hidden[HIDDEN_SIZE];
+    float output[OUTPUT_SIZE];
+    forward(input, hidden, output);
+
+    float loss = categoricalCrossEntropyLoss(output, target);
+
+    // Here you would typically perform backpropagation and update the weights
+    // For now, we just return the loss
+    return loss;
+}
 #endif

@@ -5,6 +5,7 @@
 #include "Batch.h"
 #include "Config.h"
 #include "Comms.h"
+#include <math.h>
 
 enum Mode {
     BATCHING,

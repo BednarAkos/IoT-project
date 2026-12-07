@@ -2,8 +2,8 @@
 #define CONFIG_H
 
 // Network architecture
-constexpr int INPUT_SIZE = 64;
-constexpr int HIDDEN_SIZE = 32;
+constexpr int INPUT_SIZE = 32;
+constexpr int HIDDEN_SIZE = 16;
 constexpr int OUTPUT_SIZE = 3;
 
 // Training parameters
