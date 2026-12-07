@@ -2,7 +2,7 @@
 #include "Loss.h"
 #include "Forprop.h"
 #include "Optimizer.h"
-#include "Batch.h"
+#include "batch.h"
 #include "Config.h"
 #include "Comms.h"
 #include <math.h>

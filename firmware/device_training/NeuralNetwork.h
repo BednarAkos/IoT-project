@@ -10,6 +10,7 @@
 #include <cstdlib> // for rand() and RAND_MAX
 #include <ctime>   // for seeding the random number generator
 #include <cmath> // for mathematical functions like exp() used in softmax
+#include "batch.h" // for handling batches of training samples
 
 class NeuralNetwork {
 
@@ -28,11 +29,10 @@ public:
         float output[OUTPUT_SIZE]
     ) const;
 
-    // Train the network using one input sample and its target.
-    // Returns the loss calculated before the parameter update.
-    float trainSample(
-        const float input[INPUT_SIZE],
-        const float target[OUTPUT_SIZE]
+    // Train the network using a batch of samples.
+    // Returns the average loss over the batch.
+    float trainBatch(
+        const Batch& batch
     );
 
 private: // they cannot be accessed from outside the class directly.
@@ -137,20 +137,122 @@ inline void NeuralNetwork::predict(
     forward(input, hidden, output);
 }
 
+// ---------------------------
 // Training implementation
-inline float NeuralNetwork::trainSample(
-    const float input[INPUT_SIZE],
-    const float target[OUTPUT_SIZE]
-)
+
+inline float NeuralNetwork::trainBatch(const Batch& batch)
 {
-    float hidden[HIDDEN_SIZE];
-    float output[OUTPUT_SIZE];
-    forward(input, hidden, output);
+    // Do nothing if the batch contains no samples.
+    if (batch.isEmpty())
+    {
+        return 0.0f;
+    }
 
-    float loss = categoricalCrossEntropyLoss(output, target);
+    // 1. Initialize the accumulated gradients to zero.
+    Gradients accumulatedGradients = {};
 
-    // Here you would typically perform backpropagation and update the weights
-    // For now, we just return the loss
-    return loss;
+    // Temporary storage for the gradients of one sample.
+    Gradients sampleGradients;
+
+    float totalLoss = 0.0f;
+
+    // 2. Process every sample in the batch.
+    for (int sampleIndex = 0; sampleIndex < batch.size(); sampleIndex++)
+    {
+        // Get the input features and target of this sample.
+        const float* input = batch.getInput(sampleIndex);
+        const float* target = batch.getTarget(sampleIndex);
+
+        // Temporary storage for forward propagation.
+        float hidden[HIDDEN_SIZE];
+        float probabilities[OUTPUT_SIZE];
+
+        // 3. Forward propagation.
+        forward(input, hidden, probabilities);
+
+        // 4. Calculate the loss for this sample.
+        totalLoss += categoricalCrossEntropyLoss(probabilities,target);
+
+        // 5. Calculate the gradients for this sample.
+        backpropagate(
+            input,
+            hidden,
+            probabilities,
+            target,
+            weightsHiddenOutput_,
+            sampleGradients
+        );
+
+        // 6. Accumulate the gradients.
+        for (int i = 0; i < INPUT_SIZE; i++) // go through each input node
+        {
+        for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node connected to the input node
+        {// sum in the gradient for the weight connecting input node i to hidden node j
+        accumulatedGradients.weightsInputHidden[i][j] += sampleGradients.weightsInputHidden[i][j];
+        }
+        }
+
+        for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node to accumulate its bias gradient
+        { // sum in the gradient for the bias of hidden node j
+        accumulatedGradients.biasesHidden[j] += sampleGradients.biasesHidden[j];
+        }
+
+        for (int i = 0; i < HIDDEN_SIZE; i++) // go through each hidden node
+        {
+        for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node connected to the hidden node
+        { // sum in the gradient for the weight connecting hidden node i to output node j
+        accumulatedGradients.weightsHiddenOutput[i][j] += sampleGradients.weightsHiddenOutput[i][j];
+        }
+        }
+
+        for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node to accumulate its bias gradient
+        { // sum in the gradient for the bias of output node j
+        accumulatedGradients.biasesOutput[j] += sampleGradients.biasesOutput[j];
+        }
+    }
+
+    // 7. Calculate the average gradients.
+    const float inverseBatchSize = 1.0f / batch.size(); // 1/batch size
+
+    for (int i = 0; i < INPUT_SIZE; i++)// go through each input node 
+    {
+        for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node connected to the input node
+        {   // average the gradients
+            accumulatedGradients.weightsInputHidden[i][j] *= inverseBatchSize;
+        }
+    }
+
+    for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node to average its bias gradient
+    { // average the bias gradients for the hidden nodes
+        accumulatedGradients.biasesHidden[j] *= inverseBatchSize;
+    }
+
+    for (int i = 0; i < HIDDEN_SIZE; i++) // go through each hidden node to average its outgoing weight gradients
+    {
+        for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node connected to the hidden node
+        { // average the gradients for the weight connecting hidden node i to output node j
+            accumulatedGradients.weightsHiddenOutput[i][j] *= inverseBatchSize;
+        }
+    }
+
+    for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node to average its bias gradient
+    { // average the bias gradients for the output nodes
+        accumulatedGradients.biasesOutput[j] *= inverseBatchSize;
+    }
+
+    // 8. Update the network parameters once using the average gradients.
+    SGD(
+        weightsInputHidden_,
+        biasesHidden_,
+        weightsHiddenOutput_,
+        biasesOutput_,
+        accumulatedGradients
+    );
+
+    // Return the average loss calculated before the update.
+    return totalLoss * inverseBatchSize;
 }
+
+// The following code seems to be an old implementation of trainSample and should be removed.
+// Ensure that any references to trainSample are updated to use trainBatch instead.
 #endif
