@@ -2,3 +2,6 @@ numpy
 scipy
 soundfile
 scikit-learn
+matplotlib
+joblib
+ipykernel
