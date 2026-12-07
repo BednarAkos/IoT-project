@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "layer_sizes": [
+      32,
+      16,
+      3
+    ],
+    "lr": 0.01,
+    "epochs": 30,
+    "batch_size": 1,
+    "activation": "relu"
+  },
+  "n_weights": 579,
+  "train_acc": 0.98,
+  "val_acc": 0.8733333333333333,
+  "test_acc": 0.8366666666666667,
+  "test_acc_int8": 0.8366666666666667,
+  "confusion_matrix_test": [
+    [
+      81,
+      1,
+      18
+    ],
+    [
+      3,
+      76,
+      21
+    ],
+    [
+      1,
+      5,
+      94
+    ]
+  ],
+  "class_names": [
+    "piano",
+    "dist_guitar",
+    "other"
+  ]
+}
