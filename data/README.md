@@ -56,7 +56,6 @@ Layout:
 
 Two instruments, one per board, plus an "other" class (speech and noise).
 Classes: 0 = piano, 1 = distorted guitar, 2 = other (stored as one-hot, see Board sets).
-Pair separation from python/feature_check.py: results/feature_check.txt.
 
 - Board A: piano + other
 - Board B: distorted guitar + other
@@ -75,7 +74,8 @@ Extract into data/raw/speech_commands/.
 - raw/speech_commands/: Speech Commands (not tracked by git)
 - processed/small_dataset/: 1 s, 16 kHz, int16 windows made by
   python/make_small_dataset.py (not tracked by git)
-- processed/: per-board splits and shared test set (not tracked by git)
+- processed/: board_A.npz, board_B.npz, val.npz and test.npz made by
+  python/prepare_data.py (not tracked by git).
 
 ## Board sets (python/prepare_data.py)
 
@@ -95,6 +95,12 @@ recording).
 Labels are one-hot, in the order piano, guitar, other: piano = [1, 0, 0],
 guitar = [0, 1, 0], other = [0, 0, 1]. The loss on the board needs this vector.
 To get the class number back (for accuracy or sklearn): `np.argmax(y, axis=1)`.
+
+How the sets are used: the model selection notebook trains on board A + B together,
+tunes on val.npz, and uses test.npz once for the final result. Together, A + B contain
+twice as many "other" clips (300) as piano or guitar (150 each), while val and test are
+balanced. The data for the board (firmware/device_training/training_data.h) is made
+from the same files by python/export_features.py.
 
 How the clips are picked:
 
@@ -117,14 +123,14 @@ How the clips are picked:
   is cut into 1 s windows and goes to one set only, so the test set has a noise the
   model has never heard.
 
-| recording        | sounds like                           | goes to |
-| ---------------- | ------------------------------------- | ------- |
-| doing_the_dishes | plates, water, kitchen                | board A |
-| dude_miaowing    | a person miaowing, mostly silence     | board A |
-| exercise_bike    | steady mechanical whirring            | board B |
-| pink_noise       | hiss, stronger at low pitch (rain)    | board B |
-| white_noise      | hiss, equal at all pitches (static)   | val     |
-| running_tap      | water from a tap                      | test    |
+| recording        | sounds like                         | goes to |
+| ---------------- | ----------------------------------- | ------- |
+| doing_the_dishes | plates, water, kitchen              | board A |
+| dude_miaowing    | a person miaowing, mostly silence   | board A |
+| exercise_bike    | steady mechanical whirring          | board B |
+| pink_noise       | hiss, stronger at low pitch (rain)  | board B |
+| white_noise      | hiss, equal at all pitches (static) | val     |
+| running_tap      | water from a tap                    | test    |
 
 Without noise the model would learn that other = speech, and would call a fan or a tap
 an instrument. The noise is only 6 kinds of sound: if the live demo confuses clapping
@@ -155,7 +161,7 @@ or typing with an instrument, more noise data (e.g. ESC-50) is the fix.
    spectrum shape of that second.
 7. **Remove volume.** A louder sound adds the same amount to every band after the log,
    so we subtract the mean of the 32 values. Only the shape is left: a clip played 10x
-   quieter gives the same features.
+   quieter gives almost the same features.
 
 What the shape shows: piano has its energy in the low and mid bands, distorted guitar
 spreads far into the high bands (clipping adds many harmonics), speech has a bump
@@ -163,8 +169,8 @@ around 300 Hz to 3 kHz, noise is fairly flat.
 
 Why short frames and mel bands: a single 16,000-point FFT does not fit the Arduino RAM
 and cannot run while audio streams in. With 512-point frames, bands spaced evenly on a
-log scale (as in feature_check.py) would leave the lowest ones with zero or one FFT
-value. Mel bands always contain at least 4.
+log scale (for example 32 bands from 100 Hz) would leave the lowest ones with zero or
+one FFT value. Mel bands always contain at least 4.
 
 `features(clip, with_std=True)` adds 32 more values: how much each band changes over
 time (a piano note fades, a distorted guitar stays steady).
@@ -176,10 +182,10 @@ set. This only checks that the features carry enough information. It is not our 
 the real model is a small neural network trained on the Arduino, each board on its own
 data, then averaged.
 
-| features | validation accuracy | piano | guitar | other  |
-| -------- | ------------------: | ----: | -----: | -----: |
-| 32       |               92.7% | 44/50 |  47/50 |  48/50 |
-| 64       |               93.3% | 44/50 |  49/50 |  47/50 |
+| features | validation accuracy | piano | guitar | other |
+| -------- | ------------------: | ----: | -----: | ----: |
+| 32       |               92.7% | 44/50 |  47/50 | 48/50 |
+| 64       |               93.3% | 44/50 |  49/50 | 47/50 |
 
 64 features give one more correct clip out of 150, so we use 32. The main error is
 piano predicted as other (4 clips).
