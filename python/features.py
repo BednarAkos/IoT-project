@@ -49,7 +49,11 @@ def features(clip, with_std=False):
     log_mel = np.log(power @ FILTERS.T + 1e-6)  # shape (61, 32)
 
     mean = log_mel.mean(axis=0)  # average over time: one value per band
-    out = mean - mean.mean()  # louder sound adds the same amount to every band, so remove it
+    out = (
+        mean - mean.mean()
+    )  # louder sound adds the same amount to every band, so remove it
     if with_std:
-        out = np.concatenate([out, log_mel.std(axis=0)])  # how much each band changes over time
+        out = np.concatenate(
+            [out, log_mel.std(axis=0)]
+        )  # how much each band changes over time
     return out
