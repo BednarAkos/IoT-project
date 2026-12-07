@@ -2,6 +2,7 @@
 #define LOSS_H
 
 #include "Config.h"
+#include <math.h>
 // Categorical cross-entropy loss function for multi-class classification
 inline float categoricalCrossEntropyLoss(
     const float predicted[OUTPUT_SIZE],

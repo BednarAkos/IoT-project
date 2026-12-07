@@ -36,7 +36,7 @@ def load(path):
     return np.pad(x, (0, WIN - len(x)))  # some spoken words are shorter than 1 s
 
 
-def loud(x): # compute RMS and check if it is above threshold of silence
+def loud(x):  # compute RMS and check if it is above threshold of silence
     return np.sqrt(np.mean((x / 32768) ** 2)) > MIN_RMS
 
 
@@ -53,7 +53,9 @@ def pick(paths, n):
 
 
 def instrument(name, subset, n):
-    rows = [r for r in meta if r["instrument"] == name and r["original_subset"] == subset]
+    rows = [
+        r for r in meta if r["instrument"] == name and r["original_subset"] == subset
+    ]
     random.shuffle(rows)
     # Take one window per song in turn, so all songs are used about equally
     count = {}
@@ -87,7 +89,9 @@ def save(name, groups):
             files.append(p)
     order = np.random.default_rng(42).permutation(len(y))
     X, y, files = np.array(X)[order], np.array(y)[order], np.array(files)[order]
-    y = np.eye(3, dtype=np.uint8)[y]  # one-hot: piano [1,0,0], guitar [0,1,0], other [0,0,1]
+    y = np.eye(3, dtype=np.uint8)[
+        y
+    ]  # one-hot: piano [1,0,0], guitar [0,1,0], other [0,0,1]
     np.savez(f"{OUT_DIR}/{name}.npz", X=X, y=y, files=files)
     print(name, np.shape(X), np.shape(y), "per class:", y.sum(axis=0))
 
@@ -118,13 +122,33 @@ def other(words, set_name, n):
 
 # Board A and B get different spoken words: split the training list in two halves
 half = len(train_words) // 2
-save("board_A", [(instrument("piano", "training", N_TRAIN), PIANO),
-                 (other(train_words[:half], "A", N_TRAIN), OTHER)])
-save("board_B", [(instrument("dist_guitar", "training", N_TRAIN), GUITAR),
-                 (other(train_words[half:], "B", N_TRAIN), OTHER)])
-save("val", [(instrument("piano", "validation", N_VAL), PIANO),
-             (instrument("dist_guitar", "validation", N_VAL), GUITAR),
-             (other(val_words, "val", N_VAL), OTHER)])
-save("test", [(instrument("piano", "test", N_TEST), PIANO),
-              (instrument("dist_guitar", "test", N_TEST), GUITAR),
-              (other(test_words, "test", N_TEST), OTHER)])
+save(
+    "board_A",
+    [
+        (instrument("piano", "training", N_TRAIN), PIANO),
+        (other(train_words[:half], "A", N_TRAIN), OTHER),
+    ],
+)
+save(
+    "board_B",
+    [
+        (instrument("dist_guitar", "training", N_TRAIN), GUITAR),
+        (other(train_words[half:], "B", N_TRAIN), OTHER),
+    ],
+)
+save(
+    "val",
+    [
+        (instrument("piano", "validation", N_VAL), PIANO),
+        (instrument("dist_guitar", "validation", N_VAL), GUITAR),
+        (other(val_words, "val", N_VAL), OTHER),
+    ],
+)
+save(
+    "test",
+    [
+        (instrument("piano", "test", N_TEST), PIANO),
+        (instrument("dist_guitar", "test", N_TEST), GUITAR),
+        (other(test_words, "test", N_TEST), OTHER),
+    ],
+)

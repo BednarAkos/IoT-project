@@ -3,11 +3,10 @@
 # This is only a check of the features, the real model is trained on the Arduino.
 
 import numpy as np
+from features import features
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix
 from sklearn.preprocessing import StandardScaler
-
-from features import features
 
 a = np.load("data/processed/board_A.npz")
 b = np.load("data/processed/board_B.npz")
