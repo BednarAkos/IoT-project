@@ -2,46 +2,46 @@
 #include "training_data.h"
 #include "Config.h"
 
-// Create the neural network and batch objects.
+// Create the neural network and batch objects
 NeuralNetwork network;
 Batch batch;
 
-// Train the network using the training dataset.
+// Train the network using the training dataset
 void trainModel()
 {
     Serial.println("Entered trainModel!");
 
     Serial.println("Starting training...");
 
-    // Repeat the training process for the configured number of epochs.
+    // Repeat the training process for the configured number of epochs
     for (int epoch = 0; epoch < EPOCHS; epoch++)
     {
         float totalLoss = 0.0f;
         int samplesProcessed = 0;
 
-        // Go through every sample in the training dataset.
+        // Go through every sample in the training dataset
         for (int i = 0; i < N_TRAIN; i++)
         {
-            // Add the current sample to the batch.
+            // Add the current sample to the batch
             batch.addSample(TRAIN_X[i], TRAIN_Y[i]);
 
-            // Train once the batch is full.
+            // Train once the batch is full
             if (batch.isFull())
             {
                 int currentBatchSize = batch.size();
 
                 float batchLoss = network.trainBatch(batch);
 
-                // Accumulate the total loss for this epoch.
+                // Accumulate the total loss for this epoch
                 totalLoss += batchLoss * currentBatchSize;
                 samplesProcessed += currentBatchSize;
 
-                // Empty the batch for the next samples.
+                // Empty the batch for the next samples
                 batch.reset();
             }
         }
 
-        // Process any remaining samples in a partially filled batch.
+        // Process any remaining samples in a partially filled batch
         if (!batch.isEmpty())
         {
             int currentBatchSize = batch.size();
@@ -54,7 +54,7 @@ void trainModel()
             batch.reset();
         }
 
-        // Calculate the average loss across all training samples.
+        // Calculate the average loss across all training samples
         float averageLoss = totalLoss / samplesProcessed;
 
         Serial.print("Epoch ");
