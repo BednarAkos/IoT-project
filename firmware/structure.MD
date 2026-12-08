@@ -8,5 +8,3 @@ NeuralNetwork/
 ├── Optimizer.h
 ├── Loss.h
 ├── Comms.h
-
-

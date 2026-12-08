@@ -1,4 +1,3 @@
-
 #ifndef NEURAL_NETWORK_H
 #define NEURAL_NETWORK_H
 
@@ -9,13 +8,13 @@
 #include "Optimizer.h"
 #include <cstdlib> // for rand() and RAND_MAX
 #include <ctime>   // for seeding the random number generator
-#include <cmath> // for mathematical functions like exp() used in softmax
+#include <cmath>   // for mathematical functions like exp() used in softmax
 #include "batch.h" // for handling batches of training samples
 
-class NeuralNetwork {
+class NeuralNetwork
+{
 
 public:
-
     // Constructor: prepares the network object.
     NeuralNetwork();
 
@@ -26,18 +25,15 @@ public:
     // Does not modify the network parameters.
     void predict(
         const float input[INPUT_SIZE],
-        float output[OUTPUT_SIZE]
-    ) const;
+        float output[OUTPUT_SIZE]) const;
 
     // Train the network using a batch of samples.
     // Returns the average loss over the batch.
     float trainBatch(
-        const Batch& batch
-    );
+        const Batch &batch);
 
 private: // they cannot be accessed from outside the class directly.
          // they can be only updated through the class's own methods (public or private).
-
     // Parameters connecting the input layer to the hidden layer.
     float weightsInputHidden_[INPUT_SIZE][HIDDEN_SIZE];
     float biasesHidden_[HIDDEN_SIZE];
@@ -50,12 +46,10 @@ private: // they cannot be accessed from outside the class directly.
     // Returns hidden activations and output probabilities.
     void forward(
         const float input[INPUT_SIZE],
-        float hidden[HIDDEN_SIZE], // stores the activations of the hidden layer nodes
+        float hidden[HIDDEN_SIZE],       // stores the activations of the hidden layer nodes
         float probabilities[OUTPUT_SIZE] // stores the output probabilities after the softmax
     ) const;
-
 };
-
 
 //----------------------
 // Implementing the functions declared in the NeuralNetwork class
@@ -63,16 +57,14 @@ private: // they cannot be accessed from outside the class directly.
 inline void NeuralNetwork::forward(
     const float input[INPUT_SIZE],
     float hidden[HIDDEN_SIZE],
-    float probabilities[OUTPUT_SIZE]
-) const
+    float probabilities[OUTPUT_SIZE]) const
 {
     // 1. Calculate hidden layer activations using Dense + ReLU
     forwardHiddenLayer(
         input,
         weightsInputHidden_,
         biasesHidden_,
-        hidden
-    );
+        hidden);
 
     // 2. Calculate output logits using the hidden activations
     float logits[OUTPUT_SIZE];
@@ -81,15 +73,14 @@ inline void NeuralNetwork::forward(
         hidden,
         weightsHiddenOutput_,
         biasesOutput_,
-        logits
-    );
+        logits);
 
     // 3. Convert output logits into probabilities
     softmax(logits, probabilities);
 }
 // Constructor implementation
 inline NeuralNetwork::NeuralNetwork()
-{// initialize the network parameters 
+{ // initialize the network parameters
     initialize();
 }
 
@@ -100,38 +91,37 @@ inline void NeuralNetwork::initialize()
 
     for (int i = 0; i < INPUT_SIZE; i++) // iterate over each input node
     {
-        for (int j = 0; j < HIDDEN_SIZE; j++) //for the input node i to each hidden node j
-        {// Initialize the weight_ij with a small random value 
+        for (int j = 0; j < HIDDEN_SIZE; j++) // for the input node i to each hidden node j
+        {                                     // Initialize the weight_ij with a small random value
             // within the range [-limit, limit]
             weightsInputHidden_[i][j] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit;
         }
     }
 
     for (int i = 0; i < HIDDEN_SIZE; i++) // iterate over each hidden node
-    {   // initialize the bias for hidden node i to a small random value
-        biasesHidden_[i] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit; 
+    {                                     // initialize the bias for hidden node i to a small random value
+        biasesHidden_[i] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit;
     }
 
-    for (int i = 0; i < HIDDEN_SIZE; i++) // iterate over each hidden node 
+    for (int i = 0; i < HIDDEN_SIZE; i++) // iterate over each hidden node
     {
         for (int j = 0; j < OUTPUT_SIZE; j++) // for the hidden node i to each output node j
-        {   // Initialize the weight from hidden node i to output node j
+        {                                     // Initialize the weight from hidden node i to output node j
             // with a small random value within the range [-limit, limit]
             weightsHiddenOutput_[i][j] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit;
         }
     }
 
-    for (int i = 0; i < OUTPUT_SIZE; i++) 
-    {// initialize the bias for output node i to a small random value within the range [-limit, limit]
-        biasesOutput_[i] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit; 
+    for (int i = 0; i < OUTPUT_SIZE; i++)
+    { // initialize the bias for output node i to a small random value within the range [-limit, limit]
+        biasesOutput_[i] = (static_cast<float>(rand()) / RAND_MAX) * 2 * limit - limit;
     }
 }
 
 // Prediction implementation
 inline void NeuralNetwork::predict(
     const float input[INPUT_SIZE],
-    float output[OUTPUT_SIZE]
-) const
+    float output[OUTPUT_SIZE]) const
 {
     float hidden[HIDDEN_SIZE];
     forward(input, hidden, output);
@@ -140,7 +130,7 @@ inline void NeuralNetwork::predict(
 // ---------------------------
 // Training implementation
 
-inline float NeuralNetwork::trainBatch(const Batch& batch)
+inline float NeuralNetwork::trainBatch(const Batch &batch)
 {
     // Do nothing if the batch contains no samples.
     if (batch.isEmpty())
@@ -160,8 +150,8 @@ inline float NeuralNetwork::trainBatch(const Batch& batch)
     for (int sampleIndex = 0; sampleIndex < batch.size(); sampleIndex++)
     {
         // Get the input features and target of this sample.
-        const float* input = batch.getInput(sampleIndex);
-        const float* target = batch.getTarget(sampleIndex);
+        const float *input = batch.getInput(sampleIndex);
+        const float *target = batch.getTarget(sampleIndex);
 
         // Temporary storage for forward propagation.
         float hidden[HIDDEN_SIZE];
@@ -171,7 +161,7 @@ inline float NeuralNetwork::trainBatch(const Batch& batch)
         forward(input, hidden, probabilities);
 
         // 4. Calculate the loss for this sample.
-        totalLoss += categoricalCrossEntropyLoss(probabilities,target);
+        totalLoss += categoricalCrossEntropyLoss(probabilities, target);
 
         // 5. Calculate the gradients for this sample.
         backpropagate(
@@ -180,63 +170,62 @@ inline float NeuralNetwork::trainBatch(const Batch& batch)
             probabilities,
             target,
             weightsHiddenOutput_,
-            sampleGradients
-        );
+            sampleGradients);
 
         // 6. Accumulate the gradients.
         for (int i = 0; i < INPUT_SIZE; i++) // go through each input node
         {
-        for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node connected to the input node
-        {// sum in the gradient for the weight connecting input node i to hidden node j
-        accumulatedGradients.weightsInputHidden[i][j] += sampleGradients.weightsInputHidden[i][j];
-        }
+            for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node connected to the input node
+            {                                     // sum in the gradient for the weight connecting input node i to hidden node j
+                accumulatedGradients.weightsInputHidden[i][j] += sampleGradients.weightsInputHidden[i][j];
+            }
         }
 
         for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node to accumulate its bias gradient
-        { // sum in the gradient for the bias of hidden node j
-        accumulatedGradients.biasesHidden[j] += sampleGradients.biasesHidden[j];
+        {                                     // sum in the gradient for the bias of hidden node j
+            accumulatedGradients.biasesHidden[j] += sampleGradients.biasesHidden[j];
         }
 
         for (int i = 0; i < HIDDEN_SIZE; i++) // go through each hidden node
         {
-        for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node connected to the hidden node
-        { // sum in the gradient for the weight connecting hidden node i to output node j
-        accumulatedGradients.weightsHiddenOutput[i][j] += sampleGradients.weightsHiddenOutput[i][j];
-        }
+            for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node connected to the hidden node
+            {                                     // sum in the gradient for the weight connecting hidden node i to output node j
+                accumulatedGradients.weightsHiddenOutput[i][j] += sampleGradients.weightsHiddenOutput[i][j];
+            }
         }
 
         for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node to accumulate its bias gradient
-        { // sum in the gradient for the bias of output node j
-        accumulatedGradients.biasesOutput[j] += sampleGradients.biasesOutput[j];
+        {                                     // sum in the gradient for the bias of output node j
+            accumulatedGradients.biasesOutput[j] += sampleGradients.biasesOutput[j];
         }
     }
 
     // 7. Calculate the average gradients.
     const float inverseBatchSize = 1.0f / batch.size(); // 1/batch size
 
-    for (int i = 0; i < INPUT_SIZE; i++)// go through each input node 
+    for (int i = 0; i < INPUT_SIZE; i++) // go through each input node
     {
         for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node connected to the input node
-        {   // average the gradients
+        {                                     // average the gradients
             accumulatedGradients.weightsInputHidden[i][j] *= inverseBatchSize;
         }
     }
 
     for (int j = 0; j < HIDDEN_SIZE; j++) // go through each hidden node to average its bias gradient
-    { // average the bias gradients for the hidden nodes
+    {                                     // average the bias gradients for the hidden nodes
         accumulatedGradients.biasesHidden[j] *= inverseBatchSize;
     }
 
     for (int i = 0; i < HIDDEN_SIZE; i++) // go through each hidden node to average its outgoing weight gradients
     {
         for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node connected to the hidden node
-        { // average the gradients for the weight connecting hidden node i to output node j
+        {                                     // average the gradients for the weight connecting hidden node i to output node j
             accumulatedGradients.weightsHiddenOutput[i][j] *= inverseBatchSize;
         }
     }
 
     for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output node to average its bias gradient
-    { // average the bias gradients for the output nodes
+    {                                     // average the bias gradients for the output nodes
         accumulatedGradients.biasesOutput[j] *= inverseBatchSize;
     }
 
@@ -246,8 +235,7 @@ inline float NeuralNetwork::trainBatch(const Batch& batch)
         biasesHidden_,
         weightsHiddenOutput_,
         biasesOutput_,
-        accumulatedGradients
-    );
+        accumulatedGradients);
 
     // Return the average loss calculated before the update.
     return totalLoss * inverseBatchSize;

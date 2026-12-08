@@ -1,4 +1,3 @@
-
 #ifndef BATCH_H
 #define BATCH_H
 
@@ -8,7 +7,6 @@
 class Batch
 {
 public:
-
     // Constructor: starts with an empty batch.
     Batch() : currentSize_(0) {}
 
@@ -16,8 +14,7 @@ public:
     // Returns false if the batch is already full.
     bool addSample(
         const float input[INPUT_SIZE],
-        const uint8_t target[OUTPUT_SIZE]
-    )
+        const uint8_t target[OUTPUT_SIZE])
     {
         if (isFull())
         {
@@ -33,7 +30,7 @@ public:
         // Convert the integer target into floating-point values.
         for (int j = 0; j < OUTPUT_SIZE; j++)
         {
-            targets_[currentSize_][j] =static_cast<float>(target[j]);
+            targets_[currentSize_][j] = static_cast<float>(target[j]);
         }
 
         currentSize_++;
@@ -60,7 +57,7 @@ public:
     }
 
     // Access the input features of a stored sample.
-    const float* getInput(int sampleIndex) const
+    const float *getInput(int sampleIndex) const
     {
         if (sampleIndex < 0 || sampleIndex >= currentSize_)
         {
@@ -71,7 +68,7 @@ public:
     }
 
     // Access the target of a stored sample.
-    const float* getTarget(int sampleIndex) const
+    const float *getTarget(int sampleIndex) const
     {
         if (sampleIndex < 0 || sampleIndex >= currentSize_)
         {
@@ -88,7 +85,6 @@ public:
     }
 
 private:
-
     // Storage for input features and corresponding targets.
     float inputs_[BATCH_SIZE][INPUT_SIZE];
     float targets_[BATCH_SIZE][OUTPUT_SIZE];

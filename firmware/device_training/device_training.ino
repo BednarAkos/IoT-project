@@ -6,7 +6,6 @@
 NeuralNetwork network;
 Batch batch;
 
-
 // Train the network using the training dataset.
 void trainModel()
 {
@@ -64,13 +63,12 @@ void trainModel()
         Serial.print(EPOCHS);
         Serial.print(" - Loss: ");
         Serial.println(averageLoss, 6);
-    Serial.print("Samples processed: ");
-    Serial.println(samplesProcessed);
+        Serial.print("Samples processed: ");
+        Serial.println(samplesProcessed);
     }
 
     Serial.println("Training completed.");
 }
-
 
 void setup()
 {
@@ -78,9 +76,7 @@ void setup()
 
     Serial.println("Neural network ready.");
     Serial.println("Send START to begin training.");
-
 }
-
 
 void loop()
 {
