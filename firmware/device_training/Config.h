@@ -1,6 +1,14 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+// Operating modes
+#define MODE_EMBEDDED_DATASET 1
+#define MODE_RAW_AUDIO        2
+#define MODE_FEDERATED        3
+
+// Select the mode to compile and upload.
+#define OPERATING_MODE MODE_EMBEDDED_DATASET
+
 // Network architecture
 constexpr int INPUT_SIZE = 32;
 constexpr int HIDDEN_SIZE = 16;

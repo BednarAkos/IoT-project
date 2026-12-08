@@ -28,8 +28,9 @@ void trainModel()
             // Train once the batch is full
             if (batch.isFull())
             {
+                // Determine the number of samples in the current batch
                 int currentBatchSize = batch.size();
-
+                // Train the network using the current batch and obtain the loss
                 float batchLoss = network.trainBatch(batch);
 
                 // Accumulate the total loss for this epoch
