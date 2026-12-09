@@ -1,0 +1,116 @@
+
+import serial
+import numpy as np
+import time
+
+# Configuration
+# ==========================================
+
+DATASET_PATH = "audio_dataset.npz"
+
+SERIAL_PORT = "COM13"       # Change to your Arduino port
+BAUD_RATE = 115200
+
+N_RECORDINGS = 800
+N_SAMPLES = 16000
+
+# Load dataset
+# ==========================================
+
+def load_dataset(path):
+
+    data = np.load(path)
+
+    X = data["X"]
+    y = data["y"]
+
+    if X.shape != (N_RECORDINGS, N_SAMPLES):
+        raise ValueError(f"Unexpected audio shape: {X.shape}")
+
+    if y.shape != (N_RECORDINGS,):
+        raise ValueError(f"Unexpected label shape: {y.shape}")
+
+    if X.dtype != np.int16:
+        raise ValueError(f"Expected int16 audio, got {X.dtype}")
+
+    return X, y
+
+# Serial communication
+# ==========================================
+
+def connect_arduino():
+
+    arduino = serial.Serial(
+        SERIAL_PORT,
+        BAUD_RATE,
+        timeout=10,
+        write_timeout=10
+    )
+
+    # Arduino may reset when serial connection opens
+    time.sleep(2)
+
+    return arduino
+
+# Send one recording
+# ==========================================
+
+def send_recording(arduino, audio, label):
+
+    # Send recording metadata
+    header = f"REC,{int(label)},{N_SAMPLES}\n"
+    arduino.write(header.encode("ascii"))
+
+    # Wait for Arduino READY
+    response = arduino.readline().decode("ascii").strip()
+
+    if response != "READY":
+        raise RuntimeError(f"Arduino not ready: {response}")
+
+    # Send audio data
+    payload = np.asarray(audio, dtype="<i2").tobytes()
+
+    arduino.write(payload)
+    arduino.flush()
+
+    # Wait for Arduino response
+    response = arduino.readline().decode("ascii").strip()
+
+    if response == "OK":
+        return True
+
+    elif response == "FULL":
+        return False
+
+    else:
+        raise RuntimeError(f"Unexpected Arduino response: {response}")
+
+# Main program
+# ==========================================
+
+def main():
+
+    X, y = load_dataset(DATASET_PATH)
+    arduino = connect_arduino()
+
+    try:
+
+        for i in range(len(X)):
+
+            print(f"Sending recording {i + 1}/{len(X)}")
+
+            success = send_recording(arduino, X[i], y[i])
+
+            if not success:
+                print("Arduino dataset is full. Stopping transmission.")
+                break
+
+        else:
+            print("Source dataset exhausted.")
+
+    finally:
+        arduino.close()
+
+
+if __name__ == "__main__":
+    main()
