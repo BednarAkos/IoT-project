@@ -16,9 +16,9 @@ constexpr int OUTPUT_SIZE = 3;
 
 
 // Training parameters
-constexpr float LEARNING_RATE = 0.001f;
+constexpr float LEARNING_RATE = 0.01f;
 constexpr int EPOCHS = 50;
-constexpr int BATCH_SIZE = 16;
+constexpr int BATCH_SIZE = 32;
 
 // Option to enable or disable validation after each training epoch
 constexpr bool ENABLE_VALIDATION = true;
