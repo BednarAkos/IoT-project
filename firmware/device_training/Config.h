@@ -11,12 +11,12 @@
 
 // Network architecture
 constexpr int INPUT_SIZE = 32;
-constexpr int HIDDEN_SIZE = 16;
+constexpr int HIDDEN_SIZE = 8;
 constexpr int OUTPUT_SIZE = 3;
 
 // Training parameters
 constexpr float LEARNING_RATE = 0.001f;
-constexpr int EPOCHS = 100;
+constexpr int EPOCHS = 50;
 constexpr int BATCH_SIZE = 16;
 
 // Hardware / communication

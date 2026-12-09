@@ -1,13 +1,15 @@
+
 #include "Config.h"
 #include "NeuralNetwork.h"
 
-// Include the embedded dataset only when Mode 1 is selected.
-// This avoids compiling the large dataset into Modes 2 and 3.
+// Include only the dataset corresponding to the selected mode.
 #if OPERATING_MODE == MODE_EMBEDDED_DATASET
-#include "training_data.h"
+#include "training_data_mode_1.h"
+#elif OPERATING_MODE == MODE_RAW_AUDIO
+#include "training_data_mode_2.h"
 #endif
 
-// Create the neural network and batch objects.
+// Shared neural network and batch objects.
 NeuralNetwork network;
 Batch batch;
 
@@ -18,18 +20,17 @@ struct EpochStats
     int samplesProcessed;
 };
 
-
+// -----------------------------------------------------------------------------
 // Shared training pipeline
 // -----------------------------------------------------------------------------
 
 // Add one prepared sample to the batch.
-// When the batch becomes full, train the network and update the epoch statistics.
+// Train the network whenever the batch becomes full.
 bool processSample(
     const float input[INPUT_SIZE],
     const uint8_t target[OUTPUT_SIZE],
     EpochStats &stats)
 {
-    // Add the sample to the shared batch.
     if (!batch.addSample(input, target))
     {
         Serial.println("Error: could not add sample to batch.");
@@ -37,7 +38,6 @@ bool processSample(
         return false;
     }
 
-    // Train once the batch is full.
     if (batch.isFull())
     {
         int currentBatchSize = batch.size();
@@ -52,7 +52,7 @@ bool processSample(
     return true;
 }
 
-// Process any remaining samples in a partially filled batch and report the epoch.
+// Process any remaining samples and report the epoch loss.
 void finishEpoch(int epoch, EpochStats &stats)
 {
     if (!batch.isEmpty())
@@ -68,7 +68,7 @@ void finishEpoch(int epoch, EpochStats &stats)
 
     if (stats.samplesProcessed == 0)
     {
-        Serial.println("Error: no training samples were processed in this epoch.");
+        Serial.println("Error: no training samples were processed.");
         return;
     }
 
@@ -100,7 +100,7 @@ void runMode1()
     {
         EpochStats stats = {0.0f, 0};
 
-        // Mode 1 is responsible for acquiring samples from the embedded dataset.
+        // Use the preprocessed and normalized training dataset.
         for (int i = 0; i < N_TRAIN; i++)
         {
             if (!processSample(TRAIN_X[i], TRAIN_Y[i], stats))
@@ -109,7 +109,6 @@ void runMode1()
             }
         }
 
-        // Shared handling of a partial batch and epoch reporting.
         finishEpoch(epoch, stats);
     }
 
@@ -127,14 +126,16 @@ void runMode1()
 void runMode2()
 {
     Serial.println("Mode 2: raw audio training");
-    Serial.println("Placeholder: audio acquisition and feature extraction are not implemented yet.");
+    Serial.println("Not implemented yet.");
 
-    // Future mode-specific workflow:
-    // 1. Request an audio sample and its label from the laptop.
-    // 2. Receive the PCM audio data.
-    // 3. Extract the features and normalize them.
-    // 4. Pass the prepared input and target to processSample().
-    // 5. Use finishEpoch() to process the final partial batch and report the epoch.
+    // Future implementation:
+    // 1. Receive the training and test datasets from the laptop.
+    // 2. Receive raw audio samples and their labels.
+    // 3. Extract features using FeatureExtraction.h.
+    // 4. Normalize the extracted features.
+    // 5. Store the prepared samples in TRAIN_X and TRAIN_Y.
+    // 6. Train using the shared training pipeline.
+    // 7. Evaluate using TEST_X and TEST_Y.
 }
 
 #endif
@@ -148,13 +149,13 @@ void runMode2()
 void runMode3()
 {
     Serial.println("Mode 3: federated learning");
-    Serial.println("Placeholder: federated communication and aggregation are not implemented yet.");
+    Serial.println("Not implemented yet.");
 
-    // Future mode-specific workflow:
-    // 1. Acquire this device's local training samples.
-    // 2. Pass prepared samples to processSample().
-    // 3. Use finishEpoch() to complete local training epochs.
-    // 4. Exchange model parameters and perform federated aggregation.
+    // Future implementation:
+    // 1. Perform local training using the shared training pipeline.
+    // 2. Exchange model parameters with the other Arduino.
+    // 3. Aggregate the parameters using federated averaging.
+    // 4. Update the neural network with the aggregated parameters.
 }
 
 #endif
@@ -176,11 +177,17 @@ void startSelectedMode()
 #endif
 }
 
+// -----------------------------------------------------------------------------
+// Arduino setup and main loop
+// -----------------------------------------------------------------------------
+
 void setup()
 {
     Serial.begin(SERIAL_BAUD_RATE);
 
     Serial.println("Neural network ready.");
+    Serial.print("Selected operating mode: ");
+    Serial.println(OPERATING_MODE);
     Serial.println("Send START to begin training.");
 }
 
@@ -196,12 +203,11 @@ void loop()
 
         if (command == "START")
         {
-            Serial.println("Command recognized!");
             Serial.println("Starting selected mode...");
 
             startSelectedMode();
 
-            Serial.println("Selected mode finished!");
+            Serial.println("Selected mode finished.");
         }
     }
 }
