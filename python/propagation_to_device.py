@@ -6,23 +6,19 @@ import time
 # Configuration
 # ==========================================
 
-DATASET_PATH = "audio_dataset.npz"
-
 SERIAL_PORT = "COM13"       # Change to your Arduino port
 BAUD_RATE = 115200
 
-N_RECORDINGS = 800
+N_RECORDINGS = 1050
 N_SAMPLES = 16000
 
 # Load dataset
 # ==========================================
 
-def load_dataset(path):
+def load_dataset():
 
-    data = np.load(path)
-
-    X = data["X"]
-    y = data["y"]
+    X = np.load("all_x.npy")
+    y = np.load("all_y.npy")
 
     if X.shape != (N_RECORDINGS, N_SAMPLES):
         raise ValueError(f"Unexpected audio shape: {X.shape}")
@@ -32,7 +28,11 @@ def load_dataset(path):
 
     if X.dtype != np.int16:
         raise ValueError(f"Expected int16 audio, got {X.dtype}")
-
+    
+    print("Dataset loaded successfully.")
+    print("Audio shape:", X.shape)
+    print("Label shape:", y.shape)
+    print("Labels present:", np.unique(y))
     return X, y
 
 # Serial communication
@@ -55,7 +55,7 @@ def connect_arduino():
 # Send one recording
 # ==========================================
 
-def send_recording(arduino, audio, label):
+def send_recording(arduino, audio, label, i):
 
     # Send recording metadata
     header = f"REC,{int(label)},{N_SAMPLES}\n"
@@ -77,9 +77,14 @@ def send_recording(arduino, audio, label):
     response = arduino.readline().decode("ascii").strip()
 
     if response == "OK":
+        print("Recording successfully received by Arduino.")
+        print("Number of recordings sent:", i + 1, "out of", N_RECORDINGS)
         return True
 
     elif response == "FULL":
+        print("Recording successfully received by Arduino.")
+        print("Number of recordings sent:", i + 1, "out of", N_RECORDINGS)
+        print("Arduino dataset is full.")
         return False
 
     else:
@@ -99,7 +104,7 @@ def main():
 
             print(f"Sending recording {i + 1}/{len(X)}")
 
-            success = send_recording(arduino, X[i], y[i])
+            success = send_recording(arduino, X[i], y[i], i)
 
             if not success:
                 print("Arduino dataset is full. Stopping transmission.")
@@ -107,9 +112,28 @@ def main():
 
         else:
             print("Source dataset exhausted.")
+        # Start training on the Arduino
+        print("Starting Arduino training...")
+        arduino.write(b"START\n")
+        arduino.flush()
+
+        # Wait for training to finish
+        while True:
+            response = arduino.readline().decode("ascii").strip()
+
+            if response == "TRAINING_DONE":
+                print("Training and evaluation completed!")
+                break
+
+            elif response.startswith("ERROR"):
+                raise RuntimeError(response)
+
+            elif response:
+                print(response)
 
     finally:
         arduino.close()
+    # Removed redundant finally block
 
 
 if __name__ == "__main__":

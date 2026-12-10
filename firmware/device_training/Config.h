@@ -7,7 +7,7 @@
 #define MODE_FEDERATED        3
 
 // Select the mode to compile and upload
-#define OPERATING_MODE MODE_EMBEDDED_DATASET
+#define OPERATING_MODE MODE_RAW_AUDIO
 
 // Network architecture
 constexpr int INPUT_SIZE = 32;

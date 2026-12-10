@@ -10,7 +10,9 @@
 
 #elif OPERATING_MODE == MODE_RAW_AUDIO
 
-#include "training_data_mode_2.h" 
+
+#include "training_data_mode_2.h"
+#include "FeatureExtraction.h"
 
 #endif
 
@@ -115,29 +117,324 @@ if (ENABLE_VALIDATION) {
 #endif
 
 
-// -----------------------------------------------------------------------------
 // Mode 2: Training using raw audio received from the laptop
 // -----------------------------------------------------------------------------
 
 #if OPERATING_MODE == MODE_RAW_AUDIO
 
-void trainModel() {
-  Serial.println("Mode 2: Raw audio training.");
-  Serial.println("Not implemented yet.");
+constexpr int AUDIO_SAMPLES = 16000;
+constexpr int AUDIO_CHUNK_SIZE = 128;
+constexpr int AUDIO_CHUNK_BYTES = AUDIO_CHUNK_SIZE * sizeof(int16_t);
+constexpr size_t CHUNK_BYTES = AUDIO_CHUNK_BYTES;
 
-  // Future implementation:
-  // 1. Receive raw audio samples from the laptop.
-  // 2. Extract features using FeatureExtraction.h.
-  // 3. Normalize the extracted features.
-  // 4. Store the prepared samples in TRAIN_X and TRAIN_Y.
-  // 5. Train the network using the same training procedure as Mode 1.
-  // 6. Evaluate the network using TEST_X and TEST_Y.
+bool receiveBytes(uint8_t* buffer, size_t length)
+{
+size_t received = 0;
+
+while (received < length) // read bytes until the requested length is fully received
+{
+// reading bytes from the serial port into the buffer
+// this will block until at least one byte is available (or a timeout occurs)
+// serial can only read char data
+// first argument is the position in the buffer where the new data should be written
+// second argument is the maximum number of bytes to read
+// we can recieve 64 bytes at a time from the serial buffer
+
+size_t count = Serial.readBytes(reinterpret_cast<char*>(buffer + received), length - received);
+
+// if no bytes were read, it indicates a timeout or error
+if (count == 0)
+{
+    return false;
+}
+
+received += count;
+}
+
+return true; // successfully received the requested number of bytes
+}
+
+
+bool receiveAudioAndExtractFeatures(float features[INPUT_SIZE])
+{
+uint8_t byteBuffer[AUDIO_CHUNK_BYTES];
+int16_t sampleBuffer[AUDIO_CHUNK_SIZE];
+
+FeatureExtraction::begin();
+
+int samplesRemaining = AUDIO_SAMPLES;
+
+while (samplesRemaining > 0)
+{
+  // Determine how many samples to read in this chunk
+  // if the remaining samples are fewer than the chunk size,
+  // we only read the remaining samples
+  // otherwise we read a full chunk of AUDIO_CHUNK_SIZE samples
+
+int samplesThisChunk =
+ (samplesRemaining < AUDIO_CHUNK_SIZE) ? samplesRemaining : AUDIO_CHUNK_SIZE;
+
+if (!receiveBytes(byteBuffer, CHUNK_BYTES)){return false;}
+
+
+for (int i = 0; i < samplesThisChunk; i++) // we iterate over each sample in the current chunk
+{
+
+
+// Convert the byte pairs into signed 16-bit samples
+// it is converting two consecutive bytes from little-endian format into a signed 16-bit integer
+// it is needed as the python part use little-endian format for audio samples
+uint16_t value =
+static_cast<uint16_t>(byteBuffer[2 * i]) | (static_cast<uint16_t>(byteBuffer[2 * i + 1]) << 8);
+
+// Store the converted sample in the sample buffer.
+sampleBuffer[i] = static_cast<int16_t>(value);
+
+}
+// Add the samples from this chunk to the feature extraction process.
+FeatureExtraction::addSamples(sampleBuffer,samplesThisChunk);
+// Continue processing the remaining samples in the next chunks.
+samplesRemaining -= samplesThisChunk;
+}
+// Retrieve the extracted features after processing all audio chunks.
+FeatureExtraction::getFeatures(features);
+
+// Standardize using the training-set statistics.
+for (int i = 0; i < INPUT_SIZE; i++)
+{
+features[i] =(features[i] - FEATURE_MEAN[i]) / FEATURE_STD[i];
+}
+
+return true;
+}
+
+
+bool storeRecording(
+    const float features[INPUT_SIZE],int label)
+{   
+    // Check if the label is within the valid range for the output classes.
+    // the label is coming in a form of 0, 1, or 2 corresponding to the output classes.
+    if (label < 0 || label >= OUTPUT_SIZE)
+    {
+        return false;
+    }
+    // Prepare the one-hot encoded target array based on the label.
+    uint8_t target[OUTPUT_SIZE] = {0, 0, 0};
+    target[label] = 1;
+
+    // First 600 recordings: training set.
+    if (N_TRAIN < MAX_TRAINING_SAMPLES)
+    {
+        for (int i = 0; i < INPUT_SIZE; i++)
+        {
+            TRAIN_X[N_TRAIN][i] = features[i];
+        }
+
+        for (int i = 0; i < OUTPUT_SIZE; i++)
+        {
+            TRAIN_Y[N_TRAIN][i] = target[i];
+        }
+
+        N_TRAIN++; // update the count of training samples
+        return true; // successfully stored in training set
+    }
+
+    // Next 150 recordings: validation set.
+    if (N_VAL < MAX_VALIDATION_SAMPLES)
+    {
+        for (int i = 0; i < INPUT_SIZE; i++)
+        {
+            VAL_X[N_VAL][i] = features[i];
+        }
+
+        for (int i = 0; i < OUTPUT_SIZE; i++)
+        {
+            VAL_Y[N_VAL][i] = target[i];
+        }
+
+        N_VAL++; // update the count of validation samples
+        return true; // successfully stored in validation set
+    }
+
+    // Final 300 recordings: test set.
+    if (N_TEST < MAX_TEST_SAMPLES)
+    {
+        for (int i = 0; i < INPUT_SIZE; i++)
+        {
+            TEST_X[N_TEST][i] = features[i];
+        }
+
+        for (int i = 0; i < OUTPUT_SIZE; i++)
+        {
+            TEST_Y[N_TEST][i] = target[i];
+        }
+
+        N_TEST++; // update the count of test samples
+        return true; // successfully stored in test set
+    }
+
+    return false; // failed to store the recording as all datasets are full
+}
+
+
+bool datasetsFull()
+{
+    return
+        N_TRAIN == MAX_TRAINING_SAMPLES && // check if training set is full
+        N_VAL == MAX_VALIDATION_SAMPLES && // check if validation set is full
+        N_TEST == MAX_TEST_SAMPLES; // check if test set is full
+}
+
+
+void handleRecording(const String& header)
+{
+    int label;
+    int sampleCount;
+    // Parsing a message header of the form "REC,<label>,<sampleCount>"
+    if (sscanf(header.c_str(), "REC,%d,%d", &label, &sampleCount) != 2)
+    {    // if it fails to retrieve both label and sample count correctly
+        Serial.println("ERROR");
+        return;
+    }
+
+    if (label < 0 || label >= OUTPUT_SIZE ||sampleCount != AUDIO_SAMPLES)
+    {    // if the label is out of range or the sample count is incorrect
+        Serial.println("ERROR");
+        return;
+    }
+
+    if (datasetsFull())
+    {
+        Serial.println("FULL");
+        return;
+    }
+
+    // Tell the sender that binary audio can now be transmitted.
+    Serial.println("READY");
+
+    float features[INPUT_SIZE];
+
+    if (!receiveAudioAndExtractFeatures(features)) // if audio reception or feature extraction fails
+    {
+        Serial.println("ERROR");
+        return;
+    }
+
+    if (!storeRecording(features, label)) // if storing the recording fails (all datasets might be full)
+    {
+        Serial.println("ERROR");
+        return;
+    }
+
+    if (datasetsFull())
+    {
+        Serial.println("FULL");
+    }
+    else
+    {
+        Serial.println("OK");
+    }
+}
+
+
+void trainModel()
+{
+    Serial.println("Mode 2: Training using received audio.");
+
+    // Check that all three datasets have been collected.
+    if (!datasetsFull())
+    {
+        Serial.println("ERROR: Datasets are not complete.");
+        return;
+    }
+
+    Serial.println("Starting training");
+
+    // Repeat the training process for the configured number of epochs.
+    for (int epoch = 0; epoch < EPOCHS; epoch++)
+    {
+        float totalLoss = 0.0f;
+        int samplesProcessed = 0;
+
+        // Go through every sample in the training dataset.
+        for (int i = 0; i < N_TRAIN; i++)
+        {
+            // Add the current sample to the batch.
+            batch.addSample(TRAIN_X[i], TRAIN_Y[i]);
+
+            // Train once the batch is full.
+            if (batch.isFull())
+            {
+                int currentBatchSize = batch.size();
+
+                float batchLoss = network.trainBatch(batch);
+
+                totalLoss += batchLoss * currentBatchSize;
+                samplesProcessed += currentBatchSize;
+
+                batch.reset();
+            }
+        }
+
+        // Process any remaining samples in a partially filled batch.
+        if (!batch.isEmpty())
+        {
+            int currentBatchSize = batch.size();
+
+            float batchLoss = network.trainBatch(batch);
+
+            totalLoss += batchLoss * currentBatchSize;
+            samplesProcessed += currentBatchSize;
+
+            batch.reset();
+        }
+
+        // Calculate average training loss.
+        float averageLoss = totalLoss / samplesProcessed;
+
+        Serial.print("Epoch ");
+        Serial.print(epoch + 1);
+        Serial.print("/");
+        Serial.println(EPOCHS);
+
+        Serial.print("Training Loss: ");
+        Serial.println(averageLoss, 6);
+
+        // Evaluate on the validation dataset after each epoch.
+        if (ENABLE_VALIDATION)
+        {
+            EvaluationMetrics validationMetrics =
+                evaluateDataset(network, VAL_X, VAL_Y, N_VAL);
+
+            Serial.print("Validation Loss: ");
+            Serial.println(validationMetrics.loss, 6);
+
+            Serial.print("Validation Accuracy: ");
+            Serial.print(validationMetrics.accuracy * 100.0f, 2);
+            Serial.println("%");
+        }
+    }
+
+    // Evaluate on the test dataset only after training is finished.
+    Serial.println("Training completed.");
+    Serial.println("Evaluating test dataset...");
+
+    EvaluationMetrics testMetrics =
+        evaluateDataset(network, TEST_X, TEST_Y, N_TEST);
+
+    Serial.print("Test Loss: ");
+    Serial.println(testMetrics.loss, 6);
+
+    Serial.print("Test Accuracy: ");
+    Serial.print(testMetrics.accuracy * 100.0f, 2);
+    Serial.println("%");
+
+    Serial.println("TRAINING_DONE");
 }
 
 #endif
 
 
-// -----------------------------------------------------------------------------
 // Mode 3: Federated learning
 // -----------------------------------------------------------------------------
 
@@ -157,32 +454,49 @@ void trainModel() {
 #endif
 
 
-// -----------------------------------------------------------------------------
+
 // Arduino setup and main loop
 // -----------------------------------------------------------------------------
 
-void setup() {
+void setup() { // this function is arduino specific and be called automatically
   Serial.begin(SERIAL_BAUD_RATE);
 
   Serial.println("Neural network ready.");
   Serial.println("Send START to begin training.");
 }
 
-void loop() {
-  if (Serial.available() > 0) {
-    String command = Serial.readStringUntil('\n');
-    command.trim();
+void loop() // this function is arduino specific and be called automatically
+{
+#if OPERATING_MODE == MODE_RAW_AUDIO
 
-    Serial.print("Received: ");
-    Serial.println(command);
+    if (Serial.available() > 0)
+    {
+        String command = Serial.readStringUntil('\n');
+        command.trim();
 
-    if (command == "START") {
-      Serial.println("Command recognized!");
-      Serial.println("About to call trainModel...");
-
-      trainModel();
-
-      Serial.println("trainModel finished!");
+        if (command.startsWith("REC,"))
+        {
+            handleRecording(command);
+        }
+        else if (command == "START")
+        {
+            trainModel();
+        }
     }
-  }
+
+#else
+
+    if (Serial.available() > 0)
+    {
+        String command = Serial.readStringUntil('\n');
+        command.trim();
+
+        if (command == "START")
+        {
+            trainModel();
+        }
+    }
+
+#endif
 }
+
