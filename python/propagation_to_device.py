@@ -2,6 +2,7 @@
 import serial
 import numpy as np
 import time
+from pathlib import Path
 
 # Configuration
 # ==========================================
@@ -17,8 +18,9 @@ N_SAMPLES = 16000
 
 def load_dataset():
 
-    X = np.load("all_x.npy")
-    y = np.load("all_y.npy")
+    exports_dir = Path(__file__).resolve().parent / "exports"
+    X = np.load(exports_dir / "all_x.npy")
+    y = np.load(exports_dir / "all_y.npy")
 
     if X.shape != (N_RECORDINGS, N_SAMPLES):
         raise ValueError(f"Unexpected audio shape: {X.shape}")
@@ -95,7 +97,7 @@ def send_recording(arduino, audio, label, i):
 
 def main():
 
-    X, y = load_dataset(DATASET_PATH)
+    X, y = load_dataset()
     arduino = connect_arduino()
 
     try:
