@@ -3,8 +3,8 @@
 
 // Operating modes
 #define MODE_EMBEDDED_DATASET 1
-#define MODE_RAW_AUDIO        2
-#define MODE_FEDERATED        3
+#define MODE_RAW_AUDIO 2
+#define MODE_FEDERATED 3
 
 // Select the mode to compile and upload
 #define OPERATING_MODE MODE_RAW_AUDIO
@@ -14,11 +14,10 @@ constexpr int INPUT_SIZE = 32;
 constexpr int HIDDEN_SIZE = 8;
 constexpr int OUTPUT_SIZE = 3;
 
-
 // Training parameters
 constexpr float LEARNING_RATE = 0.01f;
-constexpr int EPOCHS = 50;
-constexpr int BATCH_SIZE = 32;
+constexpr int EPOCHS = 30;
+constexpr int BATCH_SIZE = 8;
 
 // Option to enable or disable validation after each training epoch
 constexpr bool ENABLE_VALIDATION = true;
