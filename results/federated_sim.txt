@@ -1,0 +1,10 @@
+board A alone      test  63.7%   (piano  99%, dist_guitar   0%, other  92%)
+board B alone      test  61.7%   (piano   0%, dist_guitar  99%, other  86%)
+central            test  94.0%   (piano  98%, dist_guitar  93%, other  91%)
+round  1: val  64.7%  test  62.3%
+round  2: val  84.7%  test  81.3%
+round  3: val  94.0%  test  88.7%
+round  4: val  94.7%  test  91.0%
+round  5: val  94.7%  test  92.7%
+round  6: val  94.7%  test  93.3%
+federated          test  93.3%   (piano  95%, dist_guitar  93%, other  92%)
