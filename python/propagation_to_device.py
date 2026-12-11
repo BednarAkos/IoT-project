@@ -1,21 +1,20 @@
-
-import serial
-import numpy as np
 import time
 from pathlib import Path
 
-# Configuration
-# ==========================================
+import numpy as np
+import serial
 
-SERIAL_PORT = "COM13"       # Change to your Arduino port
+# Configuration
+
+SERIAL_PORT = "COM13"  # Windows port
+# SERIAL_PORT = "/dev/cu.usbmodem11101"  # MacOS port
 BAUD_RATE = 115200
 
 N_RECORDINGS = 1050
 N_SAMPLES = 16000
 
-# Load dataset
-# ==========================================
 
+# Load dataset
 def load_dataset():
 
     exports_dir = Path(__file__).resolve().parent / "exports"
@@ -30,33 +29,26 @@ def load_dataset():
 
     if X.dtype != np.int16:
         raise ValueError(f"Expected int16 audio, got {X.dtype}")
-    
+
     print("Dataset loaded successfully.")
     print("Audio shape:", X.shape)
     print("Label shape:", y.shape)
     print("Labels present:", np.unique(y))
     return X, y
 
-# Serial communication
-# ==========================================
 
+# Serial communication
 def connect_arduino():
 
-    arduino = serial.Serial(
-        SERIAL_PORT,
-        BAUD_RATE,
-        timeout=10,
-        write_timeout=10
-    )
+    arduino = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=10, write_timeout=10)
 
     # Arduino may reset when serial connection opens
     time.sleep(2)
 
     return arduino
 
-# Send one recording
-# ==========================================
 
+# Send one recording
 def send_recording(arduino, audio, label, i):
 
     # Send recording metadata
@@ -92,16 +84,15 @@ def send_recording(arduino, audio, label, i):
     else:
         raise RuntimeError(f"Unexpected Arduino response: {response}")
 
+
 # Main program
-# ==========================================
-
 def main():
-
     X, y = load_dataset()
+    perm = np.random.default_rng(0).permutation(600)  # shuffle only the 600 train clips
+    X[:600], y[:600] = X[:600][perm], y[:600][perm]
     arduino = connect_arduino()
 
     try:
-
         for i in range(len(X)):
 
             print(f"Sending recording {i + 1}/{len(X)}")
@@ -135,7 +126,6 @@ def main():
 
     finally:
         arduino.close()
-    # Removed redundant finally block
 
 
 if __name__ == "__main__":
