@@ -1,0 +1,145 @@
+Mode 2 (raw audio over serial): Arduino Nano 33 BLE Sense
+Settings: lr 0.01, batch 8, 30 epochs, 32-8-3 network, train clips shuffled (seed 0)
+Total time: 18m38s (1050 clips sent, features computed on the board)
+
+Dataset loaded successfully.
+Audio shape: (1050, 16000)
+Label shape: (1050,)
+Labels present: [0 1 2]
+Sending recording 1/1050
+Recording successfully received by Arduino.
+Number of recordings sent: 1 out of 1050
+[recordings 2 to 1049 omitted: each printed "Recording successfully received by Arduino."]
+Sending recording 1050/1050
+Recording successfully received by Arduino.
+Number of recordings sent: 1050 out of 1050
+Arduino dataset is full.
+Arduino dataset is full. Stopping transmission.
+Starting Arduino training...
+Mode 2: Training using received audio.
+Starting training
+Epoch 1/30
+Training Loss: 1.076129
+Validation Loss: 1.065994
+Validation Accuracy: 53.33%
+Epoch 2/30
+Training Loss: 1.005109
+Validation Loss: 0.960425
+Validation Accuracy: 62.67%
+Epoch 3/30
+Training Loss: 0.917455
+Validation Loss: 0.849887
+Validation Accuracy: 64.67%
+Epoch 4/30
+Training Loss: 0.852035
+Validation Loss: 0.784824
+Validation Accuracy: 64.67%
+Epoch 5/30
+Training Loss: 0.805029
+Validation Loss: 0.731188
+Validation Accuracy: 64.67%
+Epoch 6/30
+Training Loss: 0.755248
+Validation Loss: 0.661069
+Validation Accuracy: 69.33%
+Epoch 7/30
+Training Loss: 0.690686
+Validation Loss: 0.566624
+Validation Accuracy: 88.00%
+Epoch 8/30
+Training Loss: 0.618954
+Validation Loss: 0.475413
+Validation Accuracy: 93.33%
+Epoch 9/30
+Training Loss: 0.558973
+Validation Loss: 0.408921
+Validation Accuracy: 95.33%
+Epoch 10/30
+Training Loss: 0.513974
+Validation Loss: 0.361747
+Validation Accuracy: 96.00%
+Epoch 11/30
+Training Loss: 0.479151
+Validation Loss: 0.326309
+Validation Accuracy: 96.67%
+Epoch 12/30
+Training Loss: 0.449896
+Validation Loss: 0.299268
+Validation Accuracy: 96.67%
+Epoch 13/30
+Training Loss: 0.422724
+Validation Loss: 0.276752
+Validation Accuracy: 96.67%
+Epoch 14/30
+Training Loss: 0.397814
+Validation Loss: 0.247616
+Validation Accuracy: 96.67%
+Epoch 15/30
+Training Loss: 0.375222
+Validation Loss: 0.222658
+Validation Accuracy: 96.00%
+Epoch 16/30
+Training Loss: 0.355759
+Validation Loss: 0.203675
+Validation Accuracy: 96.00%
+Epoch 17/30
+Training Loss: 0.338961
+Validation Loss: 0.189614
+Validation Accuracy: 96.00%
+Epoch 18/30
+Training Loss: 0.325236
+Validation Loss: 0.179200
+Validation Accuracy: 96.00%
+Epoch 19/30
+Training Loss: 0.314117
+Validation Loss: 0.172496
+Validation Accuracy: 96.00%
+Epoch 20/30
+Training Loss: 0.305341
+Validation Loss: 0.167759
+Validation Accuracy: 96.00%
+Epoch 21/30
+Training Loss: 0.297888
+Validation Loss: 0.163900
+Validation Accuracy: 96.00%
+Epoch 22/30
+Training Loss: 0.291300
+Validation Loss: 0.161094
+Validation Accuracy: 96.00%
+Epoch 23/30
+Training Loss: 0.285500
+Validation Loss: 0.158352
+Validation Accuracy: 96.00%
+Epoch 24/30
+Training Loss: 0.279948
+Validation Loss: 0.155905
+Validation Accuracy: 96.00%
+Epoch 25/30
+Training Loss: 0.274512
+Validation Loss: 0.155361
+Validation Accuracy: 96.00%
+Epoch 26/30
+Training Loss: 0.269111
+Validation Loss: 0.156223
+Validation Accuracy: 96.00%
+Epoch 27/30
+Training Loss: 0.263979
+Validation Loss: 0.157165
+Validation Accuracy: 96.00%
+Epoch 28/30
+Training Loss: 0.259336
+Validation Loss: 0.157615
+Validation Accuracy: 96.00%
+Epoch 29/30
+Training Loss: 0.254953
+Validation Loss: 0.157796
+Validation Accuracy: 96.00%
+Epoch 30/30
+Training Loss: 0.250944
+Validation Loss: 0.157962
+Validation Accuracy: 96.00%
+Training completed.
+Evaluating test dataset...
+Test Loss: 0.217808
+Test Accuracy: 92.00%
+Training and evaluation completed!
