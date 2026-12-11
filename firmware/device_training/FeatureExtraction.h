@@ -17,11 +17,12 @@
 
 #include "features.h"
 
-namespace FeatureExtraction {
+namespace FeatureExtraction
+{
 
-    static const int SAMPLE_RATE = 16000;   // microphone sampling rate
-    static const int AUDIO_LENGTH = 16000;  // 1 second of audio
-    static const int NUM_MEL = N_MEL;       // 32 features
+    static const int SAMPLE_RATE = 16000;  // microphone sampling rate
+    static const int AUDIO_LENGTH = 16000; // 1 second of audio
+    static const int NUM_MEL = N_MEL;      // 32 features
 
     static bool initialized = false;
 
@@ -30,14 +31,14 @@ namespace FeatureExtraction {
     {
         if (!initialized)
         {
-            features_init();  // Hann window and FFT tables, only once
+            features_init(); // Hann window and FFT tables, only once
             initialized = true;
         }
         features_reset();
     }
 
     // Add new samples (any number) to the current clip
-    static void addSamples(const int16_t* samples, int count)
+    static void addSamples(const int16_t *samples, int count)
     {
         features_add(samples, count);
     }
@@ -48,8 +49,7 @@ namespace FeatureExtraction {
         features_get(features);
     }
 
-    // Input:  16000 signed 16-bit PCM samples
-    // Output: 32 features
+    // Input: 16000 signed 16-bit PCM samples; Output: 32 features
     static void extractFeatures(const int16_t audio[AUDIO_LENGTH], float features[NUM_MEL])
     {
         begin();

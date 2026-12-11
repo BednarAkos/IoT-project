@@ -11,13 +11,13 @@
 
 #include <stdint.h>
 
-#define N_FFT 512   // samples per frame (32 ms)
-#define HOP 256     // step between frames
-#define N_MEL 32    // number of mel bands = number of features
+#define N_FFT 512 // samples per frame (32 ms)
+#define HOP 256   // step between frames
+#define N_MEL 32  // number of mel bands = number of features
 
 void features_init();
 void features_reset();
-void features_add(const int16_t* samples, int n);
-void features_get(float* out);
+void features_add(const int16_t *samples, int n);
+void features_get(float *out);
 
 #endif

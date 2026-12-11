@@ -10,8 +10,7 @@ public:
     // Constructor: starts with an empty batch
     Batch() : currentSize_(0) {}
 
-    // Add one sample to the batch
-    // Returns false if the batch is already full
+    // Add one sample to the batch and returns false if the batch is already full
     bool addSample(
         const float input[INPUT_SIZE],
         const uint8_t target[OUTPUT_SIZE])

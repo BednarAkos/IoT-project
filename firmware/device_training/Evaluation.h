@@ -1,4 +1,3 @@
-
 #ifndef EVALUATION_H
 #define EVALUATION_H
 
@@ -8,10 +7,9 @@
 // Stores the results of evaluating a dataset
 struct EvaluationMetrics
 {
-    float loss;      // Average loss over the evaluated dataset
-    float accuracy;  // Accuracy over the evaluated dataset
+    float loss;     // average loss over the evaluated dataset
+    float accuracy; // accuracy over the evaluated dataset
 };
-
 
 // Evaluate a dataset without modifying the neural network
 inline EvaluationMetrics evaluateDataset(
@@ -22,8 +20,7 @@ inline EvaluationMetrics evaluateDataset(
 {
     EvaluationMetrics metrics = {0.0f, 0.0f};
 
-    // Avoid division by zero.
-    if (sampleCount <= 0)
+    if (sampleCount <= 0) // avoid division by zero
     {
         return metrics;
     }
@@ -34,11 +31,11 @@ inline EvaluationMetrics evaluateDataset(
     // Evaluate every sample
     for (int i = 0; i < sampleCount; i++)
     {
-        // 1. Get predicted probabilities
+        // Get predicted probabilities
         float probabilities[OUTPUT_SIZE];
         network.predict(inputs[i], probabilities);
 
-        // 2. Find the predicted class (highest probability)
+        // Find the predicted class (highest probability)
         int predictedClass = 0;
 
         for (int j = 1; j < OUTPUT_SIZE; j++)
@@ -49,7 +46,7 @@ inline EvaluationMetrics evaluateDataset(
             }
         }
 
-        // 3. Find the actual class from the one-hot target
+        // Find the actual class from the one-hot target
         int actualClass = 0;
 
         for (int j = 1; j < OUTPUT_SIZE; j++)
@@ -60,13 +57,13 @@ inline EvaluationMetrics evaluateDataset(
             }
         }
 
-        // 4. Check whether the prediction is correct
+        // Check whether the prediction is correct
         if (predictedClass == actualClass)
         {
             correctPredictions++;
         }
 
-        // 5. Convert target to float for the loss function
+        // Convert target to float for the loss function
         float target[OUTPUT_SIZE];
 
         for (int j = 0; j < OUTPUT_SIZE; j++)
@@ -77,7 +74,7 @@ inline EvaluationMetrics evaluateDataset(
         totalLoss += categoricalCrossEntropyLoss(probabilities, target);
     }
 
-    // Calculate average loss and accuracy.
+    // Calculate average loss and accuracy
     metrics.loss = totalLoss / sampleCount;
     metrics.accuracy = static_cast<float>(correctPredictions) / sampleCount;
 

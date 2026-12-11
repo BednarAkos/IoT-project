@@ -1,4 +1,3 @@
-
 #ifndef FORPROP_H
 #define FORPROP_H
 
@@ -7,16 +6,13 @@
 
 // Hidden layer: Dense + ReLU
 inline void forwardHiddenLayer(
-    const float input[INPUT_SIZE],
-    // matrix for the fully connected layer input to hidden
-    const float weights[INPUT_SIZE][HIDDEN_SIZE],
-    // vector for the biases of the hidden layer
-    const float biases[HIDDEN_SIZE],
+    const float input[INPUT_SIZE],                // vector of input features
+    const float weights[INPUT_SIZE][HIDDEN_SIZE], // matrix for the weights from input to hidden
+    const float biases[HIDDEN_SIZE],              // vector for the biases for the hidden layer
     float output[HIDDEN_SIZE])
 {
     for (int j = 0; j < HIDDEN_SIZE; j++)
     {
-
         float sum = biases[j]; // start summation with biases
 
         for (int i = 0; i < INPUT_SIZE; i++)
@@ -24,8 +20,7 @@ inline void forwardHiddenLayer(
             sum += input[i] * weights[i][j]; // accumulate weighted input
         }
 
-        // ReLU activation
-        output[j] = (sum > 0.0f) ? sum : 0.0f; // apply ReLU activation
+        output[j] = (sum > 0.0f) ? sum : 0.0f; // ReLU activation
     }
 }
 
@@ -38,7 +33,6 @@ inline void forwardOutputLayer(
 {
     for (int j = 0; j < OUTPUT_SIZE; j++)
     {
-
         float sum = biases[j]; // start summation with biases for the output layer
 
         for (int i = 0; i < HIDDEN_SIZE; i++)
@@ -55,8 +49,8 @@ inline void softmax(
     const float logits[OUTPUT_SIZE],
     float probabilities[OUTPUT_SIZE])
 {
-    // Find maximum logit for numerical stability
-    float maxLogit = logits[0];
+    // Calculate the softmax of the logits
+    float maxLogit = logits[0]; // find the maximum logit for numerical stability
 
     for (int i = 1; i < OUTPUT_SIZE; i++)
     {

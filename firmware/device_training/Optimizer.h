@@ -4,7 +4,7 @@
 #include "Config.h"
 #include "Backprop.h"
 
-// Stochastic Gradient Descent (SGD)
+// Stochastic Gradient Descent
 inline void SGD(
     float weightsInputHidden[INPUT_SIZE][HIDDEN_SIZE],
     float biasesHidden[HIDDEN_SIZE],
@@ -13,7 +13,7 @@ inline void SGD(
     const Gradients &gradients)
 {
 
-    // 1. Update input-to-hidden weights
+    // Update input-to-hidden weights
     for (int i = 0; i < INPUT_SIZE; i++) // go through each input node
     {
         for (int j = 0; j < HIDDEN_SIZE; j++) // update eache weight coming out from a given input node to the hidden layer
@@ -22,13 +22,13 @@ inline void SGD(
         }
     }
 
-    // 2. Update hidden layer biases
+    // Update hidden layer biases
     for (int j = 0; j < HIDDEN_SIZE; j++) // go through all hidden layer nodes
     {                                     // update each hidden layer bias using the gradient
         biasesHidden[j] -= LEARNING_RATE * gradients.biasesHidden[j];
     }
 
-    // 3. Update hidden-to-output weights
+    // Update hidden-to-output weights
     for (int i = 0; i < HIDDEN_SIZE; i++) // go through each hidden layer node
     {
         for (int j = 0; j < OUTPUT_SIZE; j++) // go through each outgoing link and corresponding weight from a given node
@@ -37,7 +37,7 @@ inline void SGD(
         }
     }
 
-    // 4. Update output layer biases
+    // Update output layer biases
     for (int j = 0; j < OUTPUT_SIZE; j++) // go through each output layer node
     {                                     // update each output layer bias using the gradient
         biasesOutput[j] -= LEARNING_RATE * gradients.biasesOutput[j];
