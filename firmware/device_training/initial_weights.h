@@ -1,6 +1,7 @@
 // Made by python/export_federated.py, do not edit by hand.
 // Order: W1 (32x8, row by row), b1 (8), W2 (8x3), b2 (3).
 
+#pragma once
 #ifndef INITIAL_WEIGHTS_H
 #define INITIAL_WEIGHTS_H
 
@@ -55,7 +56,6 @@ const float INITIAL_WEIGHTS[N_WEIGHTS] = {
     -0.37683065f, -0.12237235f, -0.00207749f, 0.27145445f, -0.21583962f, -0.06568101f,
     -0.50080462f, -0.29253086f, 0.97432511f, 0.36813506f, -0.27627512f, -0.47284133f,
     -0.34492062f, -0.00766888f, 0.01227813f, -0.26317121f, -0.45487276f, 0.50288674f,
-    0.00000000f, 0.00000000f, 0.00000000f
-};
+    0.00000000f, 0.00000000f, 0.00000000f};
 
 #endif
