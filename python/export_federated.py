@@ -29,6 +29,7 @@ lines = [", ".join(f"{v:.8f}f" for v in w[i : i + 6]) for i in range(0, len(w), 
 with open(OUT + "initial_weights.h", "w") as f:
     f.write("// Made by python/export_federated.py, do not edit by hand.\n")
     f.write("// Order: W1 (32x8, row by row), b1 (8), W2 (8x3), b2 (3).\n\n")
+    f.write("#pragma once\n\n")
     f.write("#ifndef INITIAL_WEIGHTS_H\n#define INITIAL_WEIGHTS_H\n\n")
     f.write(f"#define N_WEIGHTS {len(w)}\n\n")
     f.write(
