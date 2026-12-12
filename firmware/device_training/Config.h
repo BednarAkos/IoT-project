@@ -12,7 +12,7 @@
 // Federated learning (mode 3): Select which board before uploading
 #define BOARD_A 1
 #define BOARD_B 2
-#define FEDERATED_ROLE BOARD_B
+#define FEDERATED_ROLE BOARD_A
 
 // Network architecture
 constexpr int INPUT_SIZE = 32;
