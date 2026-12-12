@@ -1,11 +1,8 @@
 # Writes the 32 features and one-hot labels as C headers for the board training code.
 # Train = board A + B (600 clips), validation = val set (150), test = test set (300).
 # The features are already normalised (mean 0, std 1) with the mean and std of the train set.
-#
 # training_data_mode_1.h: train, validation and test all stored in flash.
-# training_data_mode_2.h: empty train arrays in RAM (the board fills them from raw audio),
-#                         validation and test stored in flash.
-
+# training_data_mode_2.h: empty train arrays in RAM (the board fills them from raw audio), validation and test stored in flash.
 import numpy as np
 from features import N_MEL, features
 
@@ -45,10 +42,16 @@ def c_array(name, data, c_type):
         lines = [
             ", ".join(fmt(v) for v in data[i : i + 4]) for i in range(0, len(data), 4)
         ]
-        return f"const {c_type} {name}[{len(data)}] = {{\n    " + ",\n    ".join(lines) + "\n};\n\n"
+        return (
+            f"const {c_type} {name}[{len(data)}] = {{\n    "
+            + ",\n    ".join(lines)
+            + "\n};\n\n"
+        )
     rows = ["{" + ", ".join(fmt(v) for v in row) + "}" for row in data]
     shape = "".join(f"[{n}]" for n in np.shape(data))
-    return f"const {c_type} {name}{shape} = {{\n    " + ",\n    ".join(rows) + "\n};\n\n"
+    return (
+        f"const {c_type} {name}{shape} = {{\n    " + ",\n    ".join(rows) + "\n};\n\n"
+    )
 
 
 def section(title):
@@ -88,8 +91,15 @@ def val_and_test():
 
 # Mode 1: everything stored in flash
 with open(OUT_MODE_1, "w") as f:
-    f.write(header_start("TRAINING_DATA_MODE_1_H", "Mode 1: train, validation and test sets stored in flash."))
-    f.write(f"#define N_TRAIN {len(train_y)}\n#define N_VAL {len(val_y)}\n#define N_TEST {len(test_y)}\n\n")
+    f.write(
+        header_start(
+            "TRAINING_DATA_MODE_1_H",
+            "Mode 1: train, validation and test sets stored in flash.",
+        )
+    )
+    f.write(
+        f"#define N_TRAIN {len(train_y)}\n#define N_VAL {len(val_y)}\n#define N_TEST {len(test_y)}\n\n"
+    )
     f.write(normalisation())
     f.write(section("Training set"))
     f.write(c_array("TRAIN_X", train_x, "float"))
@@ -99,8 +109,15 @@ with open(OUT_MODE_1, "w") as f:
 
 # Mode 2: train arrays empty in RAM, validation and test in flash
 with open(OUT_MODE_2, "w") as f:
-    f.write(header_start("TRAINING_DATA_MODE_2_H", "Mode 2: train set filled at runtime, validation and test sets stored in flash."))
-    f.write(f"#define MAX_TRAINING_SAMPLES {MAX_TRAINING_SAMPLES}\n#define N_VAL {len(val_y)}\n#define N_TEST {len(test_y)}\n\n")
+    f.write(
+        header_start(
+            "TRAINING_DATA_MODE_2_H",
+            "Mode 2: train set filled at runtime, validation and test sets stored in flash.",
+        )
+    )
+    f.write(
+        f"#define MAX_TRAINING_SAMPLES {MAX_TRAINING_SAMPLES}\n#define N_VAL {len(val_y)}\n#define N_TEST {len(test_y)}\n\n"
+    )
     f.write(normalisation())
     f.write(section("Training set: allocated in RAM and filled during execution"))
     f.write("float TRAIN_X[MAX_TRAINING_SAMPLES][N_FEATURES];\n")

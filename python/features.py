@@ -1,6 +1,5 @@
 # Computes the features of a 1 s clip, the same way the Arduino will do it.
-# 32 features: the average log energy in 32 mel bands, minus their mean (so volume does not matter).
-
+# 32 features: the average log energy in 32 mel bands, minus their mean (volume does not matter).
 import numpy as np
 
 # Settings (keep the same values in the Arduino code)

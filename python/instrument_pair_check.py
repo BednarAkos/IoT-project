@@ -1,6 +1,4 @@
 # Checks on the laptop which instrument pairs separate with the same features as the board (features.py).
-# Used as the motivation for the chosen classes in the report.
-
 import csv
 import random
 
@@ -26,8 +24,7 @@ INSTRUMENTS = [
     "violin",
 ]
 
-# Fixed seed so every run gives the same result
-random.seed(0)
+random.seed(0)  # fixed seed so every run gives the same result
 
 
 # Read the list of all clips

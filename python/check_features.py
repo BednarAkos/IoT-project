@@ -1,7 +1,5 @@
 # Checks on the laptop if the features separate piano, guitar and other.
 # Trains a logistic regression on board A + B and tests it on the validation set.
-# This is only a check of the features, the real model is trained on the Arduino.
-
 import numpy as np
 from features import features
 from sklearn.linear_model import LogisticRegression

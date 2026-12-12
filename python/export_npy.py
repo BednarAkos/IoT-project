@@ -8,9 +8,7 @@ os.makedirs("data/export", exist_ok=True)
 
 def load(name):
     d = np.load(f"data/processed/{name}.npz")
-    return d["X"], d["y"].argmax(
-        axis=1
-    )  # audio, class number (0 piano, 1 guitar, 2 other)
+    return d["X"], d["y"].argmax(axis=1)  # audio, class (0 piano, 1 guitar, 2 other)
 
 
 order = ["board_A", "board_B", "val", "test"]

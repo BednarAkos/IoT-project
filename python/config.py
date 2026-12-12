@@ -1,5 +1,4 @@
 # All shared settings in one place.
-
 DATA_DIR = "data/processed"  # board_A.npz, board_B.npz, val.npz, test.npz
 
 # Class order = label numbers 0, 1, 2 (same one-hot order as prepare_data.py)

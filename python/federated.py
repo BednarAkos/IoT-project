@@ -1,6 +1,4 @@
-# Federated learning with two boards (FedAvg), simulated in NumPy.
-# Board A has piano + other clips, board B has guitar + other clips.
-
+# Federated learning with two boards simulated in NumPy, board A has piano + other clips, B has guitar + other clips.
 import copy
 
 import config
@@ -83,12 +81,8 @@ if __name__ == "__main__":
     # Federated: train locally, average, both continue from the average
     wA, wB = copy.deepcopy(w0), copy.deepcopy(w0)
     for r in range(ROUNDS):
-        train_on(
-            wA, A, LOCAL_EPOCHS, config.SEED + r
-        )  # board A trains on its own clips
-        train_on(
-            wB, B, LOCAL_EPOCHS, config.SEED + r
-        )  # board B trains on its own clips
+        train_on(wA, A, LOCAL_EPOCHS, config.SEED + r)  # A trains on its own clips
+        train_on(wB, B, LOCAL_EPOCHS, config.SEED + r)  # B trains on its own clips
         g = average(wA, wB)  # board A averages the two models
         wA, wB = copy.deepcopy(g), copy.deepcopy(g)  # both boards get the average back
         print(

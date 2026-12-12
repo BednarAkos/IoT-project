@@ -1,7 +1,5 @@
-# Builds the data for the two boards and the shared test set.
-# Board A: piano + other, board B: distorted guitar + other.
+# Builds the data for the two boards and the shared test set. Board A: piano + other, B: distorted guitar + other.
 # Every set is a list of 1 s clips (16 kHz, int16) with one-hot labels (piano, guitar, other).
-
 import csv
 import glob
 import random
