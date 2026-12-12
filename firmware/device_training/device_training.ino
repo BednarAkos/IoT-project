@@ -21,6 +21,8 @@
 #include "training_data_board_B.h" // guitar + other clips
 #endif
 
+#include "Comms.h"
+
 #endif
 
 // Create the neural network and batch objects
@@ -424,7 +426,6 @@ void trainModel()
 }
 
 #endif
-
 // Mode 3: Federated learning
 #if OPERATING_MODE == MODE_FEDERATED
 
@@ -438,10 +439,40 @@ void trainModel()
 #endif
 
     network.setWeights(INITIAL_WEIGHTS); // both boards start from the same weights
+    commsBegin();                        // start Bluetooth
 
-    // For now: only local training (the weight exchange over BLE comes next)
-    trainEpochs(ROUNDS * LOCAL_EPOCHS, ROUNDS * LOCAL_EPOCHS);
-    printTestResult();
+    float mine[N_WEIGHTS];
+    float average[N_WEIGHTS];
+
+    for (int round = 1; round <= ROUNDS; round++)
+    {
+        // Train on the own clips
+        trainEpochs(LOCAL_EPOCHS, ROUNDS * LOCAL_EPOCHS);
+        network.getWeights(mine);
+
+        // Exchange the weights with the other board
+        bool ok;
+#if FEDERATED_ROLE == BOARD_A
+        Serial.print("Round ");
+        Serial.println(round);
+        ok = commsExchange(round, mine, average); // A: fetch, avg, send back
+#else
+        commsPublish(mine, round); // B: send weights, wait for the avg
+        ok = commsWaitForAverage(round, average);
+#endif
+        if (!ok)
+        {
+            Serial.println("Exchange failed, stopping.");
+            break;
+        }
+
+        // Continue with the avg
+        network.setWeights(average);
+#if FEDERATED_ROLE == BOARD_A
+        printTestResult(); // accuracy of the averaged model after this round
+#endif
+    }
+
     Serial.println("TRAINING_DONE");
 }
 
@@ -453,7 +484,13 @@ void setup()
     Serial.begin(SERIAL_BAUD_RATE);
 
     Serial.println("Neural network ready.");
+
+#if OPERATING_MODE == MODE_FEDERATED && FEDERATED_ROLE == BOARD_B
+    // Board B runs without a computer, so it starts by itself
+    trainModel();
+#else
     Serial.println("Send START to begin training.");
+#endif
 }
 
 void loop() // this function is arduino specific and be called automatically
