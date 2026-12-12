@@ -1,0 +1,123 @@
+Mode 3: Federated learning, 2 boards (A = master, B = peripheral), weights over BLE
+6 rounds x 3 local epochs, FedAvg, 300 train clips per board
+Board A: flash 431576 B (43%), RAM 71960 B (27%)
+Board B: flash 392360 B (39%), RAM 74392 B (28%)
+Final test accuracy of the averaged model: 93.00%
+
+Mode 3: Federated learning.
+Board A
+Epoch 1/18
+Training Loss: 0.619240
+Samples processed: 300
+Validation Loss: 0.927748
+Validation Accuracy: 60.67%
+Epoch 2/18
+Training Loss: 0.360032
+Samples processed: 300
+Validation Loss: 0.909625
+Validation Accuracy: 62.00%
+Epoch 3/18
+Training Loss: 0.307778
+Samples processed: 300
+Validation Loss: 0.910657
+Validation Accuracy: 64.00%
+Round 1
+Board B not ready, trying again...
+Board B not ready, trying again...
+Board B not ready, trying again...
+Board B not ready, trying again...
+Board B not ready, trying again...
+Test Loss: 0.802764
+Test Accuracy: 63.00%
+Epoch 4/18
+Training Loss: 0.359161
+Samples processed: 300
+Validation Loss: 0.545983
+Validation Accuracy: 72.67%
+Epoch 5/18
+Training Loss: 0.288317
+Samples processed: 300
+Validation Loss: 0.546936
+Validation Accuracy: 69.33%
+Epoch 6/18
+Training Loss: 0.266993
+Samples processed: 300
+Validation Loss: 0.557817
+Validation Accuracy: 69.33%
+Round 2
+Board B not ready, trying again...
+Test Loss: 0.488178
+Test Accuracy: 81.00%
+Epoch 7/18
+Training Loss: 0.329204
+Samples processed: 300
+Validation Loss: 0.376368
+Validation Accuracy: 90.00%
+Epoch 8/18
+Training Loss: 0.281414
+Samples processed: 300
+Validation Loss: 0.383942
+Validation Accuracy: 88.67%
+Epoch 9/18
+Training Loss: 0.263731
+Samples processed: 300
+Validation Loss: 0.397394
+Validation Accuracy: 88.67%
+Round 3
+Test Loss: 0.370943
+Test Accuracy: 88.33%
+Epoch 10/18
+Training Loss: 0.325540
+Samples processed: 300
+Validation Loss: 0.292588
+Validation Accuracy: 94.00%
+Epoch 11/18
+Training Loss: 0.280507
+Samples processed: 300
+Validation Loss: 0.299727
+Validation Accuracy: 92.67%
+Epoch 12/18
+Training Loss: 0.262910
+Samples processed: 300
+Validation Loss: 0.312908
+Validation Accuracy: 92.00%
+Round 4
+Test Loss: 0.317939
+Test Accuracy: 91.33%
+Epoch 13/18
+Training Loss: 0.323764
+Samples processed: 300
+Validation Loss: 0.246736
+Validation Accuracy: 95.33%
+Epoch 14/18
+Training Loss: 0.279293
+Samples processed: 300
+Validation Loss: 0.252233
+Validation Accuracy: 94.67%
+Epoch 15/18
+Training Loss: 0.261367
+Samples processed: 300
+Validation Loss: 0.264199
+Validation Accuracy: 96.00%
+Round 5
+Test Loss: 0.289819
+Test Accuracy: 91.67%
+Epoch 16/18
+Training Loss: 0.320555
+Samples processed: 300
+Validation Loss: 0.219484
+Validation Accuracy: 95.33%
+Epoch 17/18
+Training Loss: 0.277096
+Samples processed: 300
+Validation Loss: 0.223900
+Validation Accuracy: 95.33%
+Epoch 18/18
+Training Loss: 0.259107
+Samples processed: 300
+Validation Loss: 0.234706
+Validation Accuracy: 95.33%
+Round 6
+Test Loss: 0.274635
+Test Accuracy: 93.00%
+TRAINING_DONE
