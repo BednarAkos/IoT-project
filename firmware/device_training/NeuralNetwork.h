@@ -10,6 +10,7 @@
 #include <ctime>   // for seeding the random number generator
 #include <cmath>   // for mathematical functions like exp() used in softmax
 #include "batch.h" // for handling batches of training samples
+#include <cstring> // for memcpy
 
 class NeuralNetwork
 {
@@ -28,6 +29,10 @@ public:
     // Train the network using a batch of samples, returns the average loss over the batch
     float trainBatch(
         const Batch &batch);
+
+    // Copy all 291 weights out/in as one flat array, order: W1, b1, W2, b2
+    void getWeights(float *flat) const;
+    void setWeights(const float *flat);
 
 private: // they cannot be accessed from outside the class directly
          // they can be only updated through the class's own methods (public or private)
@@ -232,6 +237,30 @@ inline float NeuralNetwork::trainBatch(const Batch &batch)
 
     // Return the average loss calculated before the update
     return totalLoss * inverseBatchSize;
+}
+
+// Copy all weights out as one flat array (used to send them over BLE)
+inline void NeuralNetwork::getWeights(float *flat) const
+{
+    memcpy(flat, weightsInputHidden_, sizeof(weightsInputHidden_)); // W1: 32 x 8
+    flat += INPUT_SIZE * HIDDEN_SIZE;
+    memcpy(flat, biasesHidden_, sizeof(biasesHidden_)); // b1: 8
+    flat += HIDDEN_SIZE;
+    memcpy(flat, weightsHiddenOutput_, sizeof(weightsHiddenOutput_)); // W2: 8 x 3
+    flat += HIDDEN_SIZE * OUTPUT_SIZE;
+    memcpy(flat, biasesOutput_, sizeof(biasesOutput_)); // b2: 3
+}
+
+// Load all weights from one flat array (start weights, or the average from board A)
+inline void NeuralNetwork::setWeights(const float *flat)
+{
+    memcpy(weightsInputHidden_, flat, sizeof(weightsInputHidden_));
+    flat += INPUT_SIZE * HIDDEN_SIZE;
+    memcpy(biasesHidden_, flat, sizeof(biasesHidden_));
+    flat += HIDDEN_SIZE;
+    memcpy(weightsHiddenOutput_, flat, sizeof(weightsHiddenOutput_));
+    flat += HIDDEN_SIZE * OUTPUT_SIZE;
+    memcpy(biasesOutput_, flat, sizeof(biasesOutput_));
 }
 
 #endif
