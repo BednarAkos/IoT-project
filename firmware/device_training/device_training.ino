@@ -1,4 +1,3 @@
-
 #include "Config.h"
 #include "NeuralNetwork.h"
 #include "Evaluation.h"
@@ -13,23 +12,30 @@
 #include "training_data_mode_2.h"
 #include "FeatureExtraction.h"
 
+#elif OPERATING_MODE == MODE_FEDERATED
+
+#include "initial_weights.h" // the same start weights for both boards
+#if FEDERATED_ROLE == BOARD_A
+#include "training_data_board_A.h" // piano + other clips
+#else
+#include "training_data_board_B.h" // guitar + other clips
+#endif
+
 #endif
 
 // Create the neural network and batch objects
 NeuralNetwork network;
 Batch batch;
 
-// Mode 1: Training using the embedded dataset
-#if OPERATING_MODE == MODE_EMBEDDED_DATASET
+// Shared by mode 1 and mode 3: train and test with the data stored in flash
+#if OPERATING_MODE == MODE_EMBEDDED_DATASET || OPERATING_MODE == MODE_FEDERATED
 
-void trainModel()
+int epochsDone = 0; // epochs trained so far, the network keeps its weights between calls
+
+// Train for "epochs" epochs on TRAIN_X / TRAIN_Y and print the loss and validation result of each
+void trainEpochs(int epochs, int totalEpochs)
 {
-
-    Serial.println("Entered trainModel!");
-    Serial.println("Starting training...");
-
-    // Repeat the training process for the configured number of epochs
-    for (int epoch = 0; epoch < EPOCHS; epoch++)
+    for (int e = 0; e < epochs; e++)
     {
         float totalLoss = 0.0f;
         int samplesProcessed = 0;
@@ -37,23 +43,15 @@ void trainModel()
         // Go through every sample in the training dataset
         for (int i = 0; i < N_TRAIN; i++)
         {
-            // Add the current sample to the batch
             batch.addSample(TRAIN_X[i], TRAIN_Y[i]);
 
             // Train once the batch is full
             if (batch.isFull())
             {
-                // Determine the number of samples in the current batch
-                int currentBatchSize = batch.size();
-
-                // Train the network using the current batch and obtain the loss
-                float batchLoss = network.trainBatch(batch);
-
-                // Accumulate the total loss for this epoch
-                totalLoss += batchLoss * currentBatchSize;
-                samplesProcessed += currentBatchSize;
-
-                // Empty the batch for the next samples
+                int currentBatchSize = batch.size();         // determine the number of samples in the current batch
+                float batchLoss = network.trainBatch(batch); // train the NN using the current batch and get the loss
+                totalLoss += batchLoss * currentBatchSize;   // accumulate the total loss for this epoch
+                samplesProcessed += currentBatchSize;        // empty the batch for the next samples
                 batch.reset();
             }
         }
@@ -62,32 +60,26 @@ void trainModel()
         if (!batch.isEmpty())
         {
             int currentBatchSize = batch.size();
-
             float batchLoss = network.trainBatch(batch);
-
             totalLoss += batchLoss * currentBatchSize;
             samplesProcessed += currentBatchSize;
-
             batch.reset();
         }
 
-        // Calculate the average training loss
-        float averageLoss = totalLoss / samplesProcessed;
-
+        epochsDone++;
         Serial.print("Epoch ");
-        Serial.print(epoch + 1);
+        Serial.print(epochsDone);
         Serial.print("/");
-        Serial.println(EPOCHS);
+        Serial.println(totalEpochs);
         Serial.print("Training Loss: ");
-        Serial.println(averageLoss, 6);
+        Serial.println(totalLoss / samplesProcessed, 6);
         Serial.print("Samples processed: ");
         Serial.println(samplesProcessed);
 
-        // Optional validation after the epoch
+        // Validation set after each epoch
         if (ENABLE_VALIDATION)
         {
-            EvaluationMetrics validationMetrics = evaluateDataset(network, TEST_X, TEST_Y, N_TEST);
-
+            EvaluationMetrics validationMetrics = evaluateDataset(network, VAL_X, VAL_Y, N_VAL);
             Serial.print("Validation Loss: ");
             Serial.println(validationMetrics.loss, 6);
             Serial.print("Validation Accuracy: ");
@@ -95,7 +87,32 @@ void trainModel()
             Serial.println("%");
         }
     }
+}
+
+// Test the network on the test set and print the result
+void printTestResult()
+{
+    EvaluationMetrics testMetrics = evaluateDataset(network, TEST_X, TEST_Y, N_TEST);
+    Serial.print("Test Loss: ");
+    Serial.println(testMetrics.loss, 6);
+    Serial.print("Test Accuracy: ");
+    Serial.print(testMetrics.accuracy * 100.0f, 2);
+    Serial.println("%");
+}
+
+#endif
+
+// Mode 1: Training using the embedded dataset
+#if OPERATING_MODE == MODE_EMBEDDED_DATASET
+
+void trainModel()
+{
+    Serial.println("Entered trainModel!");
+    Serial.println("Starting training...");
+    trainEpochs(EPOCHS, EPOCHS);
     Serial.println("Training completed.");
+    printTestResult();
+    Serial.println("TRAINING_DONE");
 }
 
 #endif
@@ -414,13 +431,18 @@ void trainModel()
 void trainModel()
 {
     Serial.println("Mode 3: Federated learning.");
-    Serial.println("Not implemented yet.");
+#if FEDERATED_ROLE == BOARD_A
+    Serial.println("Board A");
+#else
+    Serial.println("Board B");
+#endif
 
-    // Future implementation:
-    // 1. Perform local training
-    // 2. Exchange model parameters with the other Arduino
-    // 3. Aggregate the parameters using federated averaging
-    // 4. Update the network with the aggregated parameters
+    network.setWeights(INITIAL_WEIGHTS); // both boards start from the same weights
+
+    // For now: only local training (the weight exchange over BLE comes next)
+    trainEpochs(ROUNDS * LOCAL_EPOCHS, ROUNDS * LOCAL_EPOCHS);
+    printTestResult();
+    Serial.println("TRAINING_DONE");
 }
 
 #endif
