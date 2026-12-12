@@ -1,6 +1,4 @@
-# Small neural network in NumPy, the Python twin of the C++ network on the Arduino.
-# Same maths and same weight order (W1, b1, W2, b2) as the C++ code.
-
+# Small neural network in NumPy, same maths and same weight order (W1, b1, W2, b2) as the C++ code.
 import numpy as np
 
 
