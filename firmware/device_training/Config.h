@@ -7,7 +7,7 @@
 #define MODE_FEDERATED 3
 
 // Select the mode to compile and upload
-#define OPERATING_MODE MODE_FEDERATED
+#define OPERATING_MODE MODE_EMBEDDED_DATASET
 
 // Federated learning (mode 3): Select which board before uploading
 #define BOARD_A 1
